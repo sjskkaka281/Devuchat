@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fa">
+  <title>Orbit — messages, made simple</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* 01 · Premium Design Tokens */
+    :root{
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      color:#0f172a;
+      background:#eef2f7;
+      font-synthesis:none;
+      text-rendering:optimizeLegibility;
+      -webkit-font-smoothing:antialiased;
+      --font-display:'Plus Jakarta Sans','Inter',sans-serif;
+      --accent:#3b82f6;
+      --accent-2:#6366f1;
+      --accent-rgb:59,130,246;
+      --accent-strong:#2563eb;
+      --accent-grad:linear-gradient(135deg,var(--accent),var(--accent-2));
+      --page:#eef2f7;
+      --panel:#ffffff;
+      --panel-glass:rgba(255,255,255,.86);
+      --panel-soft:#f4f7fb;
+      --panel-hover:#ebf0f7;
+      --rail:#fafcff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --muted-2:#94a3b8;
+      --border:rgba(15,23,42,.08);
+      --border-strong:rgba(15,23,42,.13);
+      --bubble-in:#ffffff;
+      --bubble-in-text:#0f172a;
+      --bubble-out:var(--accent-grad);
+      --bubble-out-text:#ffffff;
+      --chat-bg:#e9eff6;
+      --chat-dot:rgba(15,23,42,.055);
+      --shadow-sm:0 2px 8px rgba(15,23,42,.05);
+      --shadow:0 18px 50px rgba(15,23,42,.14),0 2px 8px rgba(15,23,42,.05);
+      --shadow-accent:0 10px 26px rgba(var(--accent-rgb),.28);
+      --radius:16px;
+      --font-size:14px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden}
+    body{font-size:var(--font-size);background:var(--page);color:var(--text)}
+    h1,h2,h3,h4,.brand-row,.sidebar-brand{font-family:var(--font-display)}
+    button,input,textarea,select{font:inherit}
+    button{color:inherit;cursor:pointer}
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid rgba(var(--accent-rgb),.45);outline-offset:2px}
+    button:disabled{cursor:not-allowed;opacity:.5}
+    [hidden],.hidden{display:none!important}
+
+    /* Dark Mode · Midnight Obsidian */
+    body[data-theme="dark"]{
+      color-scheme:dark;
+      --page:#070b14;
+      --panel:#0e1525;
+      --panel-glass:rgba(14,21,37,.84);
+      --panel-soft:#151f33;
+      --panel-hover:#1c2942;
+      --rail:#0b111e;
+      --text:#f1f5f9;
+      --muted:#94a3b8;
+      --muted-2:#64748b;
+      --border:rgba(255,255,255,.075);
+      --border-strong:rgba(255,255,255,.14);
+      --bubble-in:#162033;
+      --bubble-in-text:#f1f5f9;
+      --bubble-out:var(--accent-grad);
+      --bubble-out-text:#ffffff;
+      --chat-bg:#090e1a;
+      --chat-dot:rgba(255,255,255,.045);
+      --shadow-sm:0 2px 10px rgba(0,0,0,.25);
+      --shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.05);
+    }
+
+    /* Wallpapers */
+    body[data-wall="paper"]{--chat-bg:#edf1f5}
+    body[data-theme="dark"][data-wall="paper"]{--chat-bg:#0d131f}
+    body[data-wall="blue"]{--chat-bg:#e2ecf9}
+    body[data-theme="dark"][data-wall="blue"]{--chat-bg:#0a1526}
+    body[data-wall="mint"]{--chat-bg:#e2f3ec}
+    body[data-theme="dark"][data-wall="mint"]{--chat-bg:#091a17}
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px}
+
+    /* 02 · Shared Controls */
+    .icon{width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+    .icon svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+    .icon-fill svg{fill:currentColor;stroke:none}
+
+    .btn{border:0;border-radius:13px;background:var(--accent-grad);color:#fff;padding:11px 18px;font-weight:650;font-size:13.5px;display:inline-flex;gap:8px;align-items:center;justify-content:center;box-shadow:var(--shadow-accent);transition:transform .16s cubic-bezier(.16,1,.3,1),box-shadow .16s,filter .16s}
+    .btn:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 12px 30px rgba(var(--accent-rgb),.36)}
+    .btn:active{transform:translateY(0) scale(.98)}
+    .btn.secondary{background:var(--panel-soft);color:var(--text);border:1px solid var(--border-strong);box-shadow:none}
+    .btn.secondary:hover{background:var(--panel-hover);filter:none;transform:none;box-shadow:none}
+    .btn.ghost{background:transparent;color:var(--muted);padding:7px 10px;box-shadow:none}
+    .btn.ghost:hover{color:var(--accent);background:rgba(var(--accent-rgb),.1);transform:none;box-shadow:none;filter:none}
+    .btn.danger{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 8px 20px rgba(239,68,68,.28)}
+    .btn.danger:hover{filter:brightness(1.06)}
+    .btn.small{padding:8px 13px;border-radius:10px;font-size:12px}
+
+    .icon-btn{width:40px;height:40px;border:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--muted);transition:background .15s,color .15s,transform .15s;flex:none}
+    .icon-btn:hover{background:rgba(var(--accent-rgb),.1);color:var(--accent)}
+    .icon-btn:active{transform:scale(.93)}
+    .icon-btn.sm{width:34px;height:34px;border-radius:10px}
+
+    .badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent-grad);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(var(--accent-rgb),.35)}
+    .eyebrow{font-size:10.5px;letter-spacing:.14em;font-weight:750;text-transform:uppercase;color:var(--muted)}
+
+    .avatar{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-weight:750;font-size:14px;letter-spacing:.02em;background:var(--accent-grad);flex:none;position:relative;overflow:visible;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+    .avatar.small{width:38px;height:38px;font-size:12.5px}
+    .avatar.tiny{width:30px;height:30px;font-size:10.5px}
+    .avatar.large{width:86px;height:86px;font-size:28px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+    .avatar .online-dot,.avatar .dot{position:absolute;right:-1px;bottom:0;width:12px;height:12px;border:2.5px solid var(--panel);border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.2)}
+    .avatar .offline-dot{background:#94a3b8;box-shadow:none}
+
+    .field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+    .field label{font-size:12.5px;font-weight:600;color:var(--text)}
+    .field input,.field textarea,.field select,.input{width:100%;border:1.5px solid var(--border);border-radius:13px;background:var(--panel-soft);color:var(--text);padding:12px 14px;font-size:13.5px;transition:border-color .18s,box-shadow .18s,background .18s}
+    .field textarea{min-height:88px;resize:vertical}
+    .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.14)}
+    .field .hint{font-size:11px;color:var(--muted);line-height:1.45}
+    .inline-field{display:flex;align-items:center;gap:8px}
+    .inline-field input{padding-right:44px}
+    .password-wrap{position:relative}
+    .password-wrap .icon-btn{position:absolute;right:5px;top:5px}
+    .form-error{padding:11px 13px;border-radius:12px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.24);color:#ef4444;font-size:12.5px;margin:10px 0;line-height:1.45;font-weight:500}
+    .form-success{padding:11px 13px;border-radius:12px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.26);color:#16a34a;font-size:12.5px;margin:10px 0;font-weight:500}
+
+    /* 03 · Authentication Screen */
+    .auth-screen{width:100%;height:100dvh;min-height:550px;display:grid;grid-template-columns:minmax(360px,1.08fr) minmax(420px,.92fr);background:var(--panel);position:relative;overflow:hidden}
+    .auth-brand{position:relative;padding:44px clamp(32px,6vw,92px);background:radial-gradient(circle at 12% 18%,rgba(var(--accent-rgb),.18),transparent 48%),radial-gradient(circle at 88% 82%,rgba(139,92,246,.18),transparent 52%),var(--panel-soft);display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border)}
+    .brand-row{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.04em}
+    .brand-mark{width:42px;height:42px;border-radius:14px;background:var(--accent-grad);display:grid;place-items:center;color:#fff;box-shadow:var(--shadow-accent)}
+    .brand-mark svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.1}
+    .brand-copy{margin:auto 0;max-width:520px;position:relative;z-index:1}
+    .brand-copy .eyebrow{color:var(--accent);margin-bottom:16px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.1)}
+    .brand-copy h1{font-size:clamp(36px,4.4vw,60px);line-height:1.06;letter-spacing:-.045em;margin:0 0 20px;max-width:540px}
+    .brand-copy p{font-size:15.5px;line-height:1.7;color:var(--muted);max-width:440px;margin:0}
+    .brand-features{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}
+    .feature-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:99px;background:var(--panel-glass);backdrop-filter:blur(10px);padding:9px 15px;color:var(--text);font-size:12.5px;font-weight:500;box-shadow:var(--shadow-sm)}
+    .feature-pill .icon{color:var(--accent);width:16px;height:16px}
+    .auth-decor{position:absolute;right:-110px;bottom:-150px;width:440px;height:440px;border:1px solid rgba(var(--accent-rgb),.18);border-radius:50%;pointer-events:none}
+    .auth-decor:before,.auth-decor:after{content:"";position:absolute;inset:44px;border:1px solid rgba(var(--accent-rgb),.13);border-radius:50%}
+    .auth-decor:after{inset:96px}
+    .auth-foot{font-size:11.5px;color:var(--muted);position:relative;z-index:1}
+    .auth-form-wrap{display:flex;align-items:center;justify-content:center;padding:30px;overflow-y:auto;background:var(--panel)}
+    .auth-card{width:min(100%,400px)}
+    .auth-card h2{font-size:28px;letter-spacing:-.035em;margin:0 0 8px}
+    .auth-subtitle{color:var(--muted);line-height:1.55;margin:0 0 24px;font-size:13.5px}
+    .auth-tabs{display:flex;background:var(--panel-soft);border:1px solid var(--border);border-radius:14px;padding:4px;margin:0 0 22px}
+    .auth-tabs button{flex:1;border:0;border-radius:10px;padding:10px;background:transparent;color:var(--muted);font-weight:650;font-size:13px;transition:all .2s}
+    .auth-tabs button.active{background:var(--panel);color:var(--text);box-shadow:0 4px 12px rgba(15,23,42,.08)}
+    .auth-card .btn{width:100%;margin-top:6px;padding:13.5px;font-size:14.5px;border-radius:14px}
+    .password-meter{display:flex;gap:5px;margin-top:4px}
+    .password-meter span{height:4px;border-radius:99px;background:var(--border-strong);flex:1;transition:background .2s}
+    .password-meter[data-strength="1"] span:nth-child(-n+1){background:#ef4444}
+    .password-meter[data-strength="2"] span:nth-child(-n+2){background:#f59e0b}
+    .password-meter[data-strength="3"] span:nth-child(-n+3){background:#22c55e}
+    .password-meter[data-strength="4"] span{background:#10b981}
+    .auth-note{font-size:11.5px;line-height:1.55;color:var(--muted);padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--panel-soft);margin-top:18px}
+    .auth-note b{color:var(--text)}
+
+    /* 04 · Three-Panel Application Shell */
+    .app-shell{height:100dvh;width:100%;display:grid;grid-template-columns:248px 350px minmax(0,1fr);background:var(--page);overflow:hidden}
+
+    /* Sidebar Rail */
+    .sidebar{background:var(--rail);border-right:1px solid var(--border);padding:18px 12px 14px;display:flex;flex-direction:column;min-width:0;z-index:20;transition:transform .26s cubic-bezier(.16,1,.3,1),width .23s}
+    .sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 16px}
+    .sidebar-brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.04em}
+    .sidebar-brand .brand-mark{width:34px;height:34px;border-radius:11px}
+    .sidebar-brand .brand-mark svg{width:18px;height:18px}
+    .sidebar-profile{width:100%;display:flex;align-items:center;gap:11px;padding:10px;border:1px solid var(--border);border-radius:15px;background:var(--panel);text-align:left;margin-bottom:16px;box-shadow:var(--shadow-sm);transition:border-color .16s,transform .16s}
+    .sidebar-profile:hover{border-color:rgba(var(--accent-rgb),.35);transform:translateY(-1px)}
+    .sidebar-profile .profile-info{min-width:0;flex:1}
+    .profile-info strong,.profile-info span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .profile-info strong{font-size:13.5px;font-weight:700}
+    .profile-info span{font-size:11.5px;color:var(--muted);margin-top:2px}
+    .nav-section{margin-bottom:16px}
+    .nav-section-title{font-size:10px;color:var(--muted-2);font-weight:750;letter-spacing:.12em;text-transform:uppercase;padding:0 12px 7px}
+    .nav-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;border-radius:12px;color:var(--muted);padding:10px 12px;text-align:left;margin:2px 0;transition:background .15s,color .15s,transform .15s;min-height:41px;font-weight:500;font-size:13.5px}
+    .nav-item:hover{color:var(--text);background:var(--panel-soft)}
+    .nav-item.active{color:var(--accent);background:rgba(var(--accent-rgb),.11);font-weight:650}
+    .nav-item .icon{width:18px;height:18px}
+    .nav-item span:nth-child(2){flex:1}
+    .nav-item .nav-count{font-size:10px}
+    .sidebar-spacer{flex:1}
+    .sidebar-bottom{border-top:1px solid var(--border);padding-top:10px}
+    .sidebar-footer{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 0;color:var(--muted);font-size:11px;font-weight:500}
+    .connection-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:7px;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+    .connection-dot.offline{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+
+    /* Chat List Pane */
+    .chat-list-pane{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+    .list-header{padding:18px 16px 12px;border-bottom:1px solid var(--border)}
+    .list-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .list-title-row h2{font-size:21px;font-weight:800;letter-spacing:-.04em;margin:0}
+    .list-title-actions{display:flex;gap:3px}
+    .search-input-wrap{height:42px;border-radius:13px;background:var(--panel-soft);display:flex;align-items:center;gap:9px;padding:0 13px;border:1.5px solid transparent;transition:all .16s}
+    .search-input-wrap:focus-within{border-color:rgba(var(--accent-rgb),.45);background:var(--panel);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.1)}
+    .search-input-wrap .icon{color:var(--muted);width:17px;height:17px}
+    .search-input-wrap input{width:100%;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}
+    .filter-tabs{display:flex;gap:7px;padding:12px 16px 8px;overflow-x:auto;scrollbar-width:none}
+    .filter-tabs::-webkit-scrollbar{display:none}
+    .filter-chip{border:1px solid var(--border);border-radius:99px;padding:6px 13px;background:var(--panel-soft);color:var(--muted);font-size:11.5px;font-weight:600;white-space:nowrap;transition:all .16s}
+    .filter-chip:hover{color:var(--text);border-color:var(--border-strong)}
+    .filter-chip.active{background:var(--accent-grad);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(var(--accent-rgb),.28)}
+
+    .online-strip{padding:10px 16px 12px;border-bottom:1px solid var(--border);min-height:88px}
+    .online-strip-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:750;letter-spacing:.1em;color:var(--muted);margin-bottom:10px}
+    .online-faces{display:flex;gap:13px;overflow:auto;scrollbar-width:none;padding-bottom:2px}
+    .online-friend{width:52px;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:10.5px;font-weight:500;flex:none;transition:transform .16s}
+    .online-friend:hover{transform:translateY(-2px);color:var(--text)}
+    .online-friend .avatar{width:42px;height:42px;font-size:12.5px;box-shadow:0 0 0 2px var(--panel),0 0 0 4px #22c55e}
+    .online-friend span:last-child{max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    .chat-list{padding:8px 10px 20px;overflow:auto;flex:1}
+    .chat-list-empty{padding:36px 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.65}
+    .chat-item{width:100%;display:flex;align-items:center;gap:12px;border:1px solid transparent;background:transparent;text-align:left;border-radius:15px;padding:10px 11px;margin:3px 0;min-height:70px;transition:background .15s,border-color .15s,transform .12s;position:relative}
+    .chat-item:hover{background:var(--panel-soft)}
+    .chat-item.active{background:rgba(var(--accent-rgb),.1);border-color:rgba(var(--accent-rgb),.22)}
+    .chat-item.active .chat-main strong{color:var(--accent)}
+    .chat-main{min-width:0;flex:1}
+    .chat-main-top,.chat-main-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .chat-main-top strong{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+    .chat-time{font-size:10.5px;color:var(--muted-2);white-space:nowrap;font-weight:500}
+    .chat-preview{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;max-width:210px}
+    .chat-preview.typing{color:var(--accent);font-weight:600}
+    .chat-indicators{display:flex;align-items:center;gap:5px;color:var(--muted-2);font-size:10px}
+    .chat-indicators .icon{width:13px;height:13px}
+    .chat-pin{color:#f59e0b}
+    .unread-badge{background:var(--accent-grad);color:#fff;min-width:20px;height:20px;border-radius:99px;padding:0 6px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(var(--accent-rgb),.3)}
+    .unread-badge.muted{background:var(--muted-2);box-shadow:none}
+    .section-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted-2);padding:12px 10px 5px;font-weight:750}
+
+    /* Active Chat Pane */
+    .chat-pane{
+      position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;
+      background-color:var(--chat-bg);
+      background-image:
+        radial-gradient(circle at 18% 15%,rgba(var(--accent-rgb),.07),transparent 42%),
+        radial-gradient(circle at 85% 85%,rgba(139,92,246,.06),transparent 42%),
+        radial-gradient(var(--chat-dot) 1px,transparent 1px);
+      background-size:100% 100%,100% 100%,22px 22px;
+    }
+    .empty-state{margin:auto;text-align:center;max-width:420px;padding:32px;color:var(--muted)}
+    .empty-illustration{width:110px;height:110px;border-radius:32px;display:grid;place-items:center;margin:0 auto 24px;background:var(--panel);box-shadow:var(--shadow);color:var(--accent);border:1px solid var(--border)}
+    .empty-illustration .icon{width:46px;height:46px}
+    .empty-state h2{font-size:22px;color:var(--text);letter-spacing:-.035em;margin:0 0 10px}
+    .empty-state p{line-height:1.65;font-size:13.5px;margin:0}
+
+    .chat-active{display:flex;flex-direction:column;height:100%;min-height:0}
+    .chat-header{height:68px;flex:none;background:var(--panel-glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:12px;z-index:4}
+    .header-back{display:none}
+    .chat-header .header-avatar{width:42px;height:42px}
+    .header-details{min-width:0;flex:1}
+    .header-details strong{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.015em}
+    .header-details span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .header-details .online-text{color:#22c55e;font-weight:600}
+    .header-actions{display:flex;gap:3px}
+
+    /* Messages Stream */
+    .messages-scroll{flex:1;overflow:auto;padding:20px clamp(14px,4vw,64px) 18px;scroll-behavior:smooth;min-height:0}
+    .message-day{display:flex;justify-content:center;margin:16px 0 18px}
+    .message-day span,.unread-divider span{padding:5px 13px;border-radius:99px;background:var(--panel-glass);backdrop-filter:blur(10px);color:var(--muted);border:1px solid var(--border);font-size:11px;font-weight:600;box-shadow:var(--shadow-sm)}
+    .unread-divider{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0}
+    .unread-divider:before,.unread-divider:after{content:"";height:1px;background:rgba(var(--accent-rgb),.32);flex:1;max-width:140px}
+    .unread-divider span{background:var(--accent-grad);color:#fff;border:0}
+
+    .message-row{display:flex;align-items:flex-end;gap:9px;margin:3px 0;position:relative;animation:msgPop .2s cubic-bezier(.16,1,.3,1)}
+    .message-row.own{justify-content:flex-end}
+    .message-row.group-start{margin-top:14px}
+    .message-avatar-slot{width:30px;flex:none}
+    .message-avatar-slot .avatar{width:30px;height:30px;font-size:10px}
+    .message-stack{max-width:min(74%,600px);min-width:76px;position:relative;display:flex;flex-direction:column;align-items:flex-start}
+    .message-row.own .message-stack{align-items:flex-end}
+    .sender-name{font-size:11px;font-weight:700;color:var(--accent);margin:0 0 4px 10px}
+    .pinned-label{font-size:10px;font-weight:650;color:#f59e0b;margin:0 0 4px 8px;display:inline-flex;align-items:center;gap:4px}
+
+    /* Clean, Clutter-Free Message Bubbles */
+    .message-bubble{
+      position:relative;
+      background:var(--bubble-in);
+      color:var(--bubble-in-text);
+      border:1px solid var(--border);
+      border-radius:18px 18px 18px 5px;
+      padding:10px 14px 8px;
+      box-shadow:0 2px 10px rgba(15,23,42,.05);
+      overflow-wrap:anywhere;
+      white-space:pre-wrap;
+      line-height:1.48;
+      font-size:13.8px;
+      cursor:pointer;
+      user-select:text;
+      transition:transform .14s ease,box-shadow .14s ease;
+    }
+    .message-bubble:active{transform:scale(.985)}
+    .own .message-bubble{
+      background:var(--bubble-out);
+      color:var(--bubble-out-text);
+      border-color:transparent;
+      border-radius:18px 18px 5px 18px;
+      box-shadow:0 6px 18px rgba(var(--accent-rgb),.24);
+    }
+    .forwarded-label{font-size:10.5px;color:var(--accent);font-weight:650;margin-bottom:5px;opacity:.9}
+    .own .forwarded-label{color:rgba(255,255,255,.88)}
+    .reply-quote{border-left:3px solid var(--accent);padding:5px 9px;margin:0 0 7px;background:rgba(var(--accent-rgb),.09);border-radius:4px 9px 9px 4px;font-size:11.5px;color:var(--muted);max-width:100%;overflow:hidden}
+    .reply-quote strong{display:block;color:var(--accent);font-size:11px;margin-bottom:2px}
+    .own .reply-quote{border-left-color:rgba(255,255,255,.75);background:rgba(255,255,255,.16);color:rgba(255,255,255,.88)}
+    .own .reply-quote strong{color:#fff}
+
+    .message-meta{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:4px;font-size:10px;color:var(--muted-2);line-height:1}
+    .own .message-meta{color:rgba(255,255,255,.78)}
+    .message-meta .receipt{color:var(--accent);font-size:12px;letter-spacing:-3px;padding-right:2px;font-weight:700}
+    .own .message-meta .receipt{color:#bae6fd}
+    .message-edited{font-size:9.5px;opacity:.8;font-style:italic}
+
+    /* Desktop-only subtle side hover pill (NEVER shown on mobile, NEVER covering text) */
+    .message-bubble-wrap{display:flex;align-items:center;gap:6px;max-width:100%}
+    .message-row.own .message-bubble-wrap{flex-direction:row-reverse}
+    .msg-hover-actions{display:flex;align-items:center;gap:2px;opacity:0;pointer-events:none;transform:scale(.92);transition:opacity .15s,transform .15s;background:var(--panel-glass);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:99px;padding:2px 4px;box-shadow:var(--shadow-sm);flex:none}
+    .message-row:hover .msg-hover-actions{opacity:1;pointer-events:auto;transform:scale(1)}
+    .msg-hover-actions .icon-btn{width:28px;height:28px;border-radius:99px}
+    .msg-hover-actions .icon{width:14px;height:14px}
+
+    /* Reaction Chips */
+    .reaction-list{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+    .reaction-chip{border:1px solid var(--border);background:var(--panel);border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:600;box-shadow:var(--shadow-sm);transition:transform .14s,border-color .14s}
+    .reaction-chip:hover{transform:scale(1.06)}
+    .reaction-chip.mine{border-color:var(--accent);background:rgba(var(--accent-rgb),.14);color:var(--accent)}
+
+    /* Message Action Sheet (replaces ugly 3-dots on mobile & right-click on desktop) */
+    .msg-sheet-preview{background:var(--panel-soft);border:1px solid var(--border);border-radius:14px;padding:11px 14px;font-size:13px;color:var(--text);margin-bottom:14px;max-height:76px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.45}
+    .quick-react-bar{display:flex;justify-content:space-between;gap:6px;background:var(--panel-soft);border:1px solid var(--border);border-radius:16px;padding:8px 10px;margin-bottom:14px}
+    .quick-react-btn{flex:1;height:40px;border:0;border-radius:12px;background:transparent;font-size:21px;display:grid;place-items:center;transition:transform .15s,background .15s}
+    .quick-react-btn:hover{background:var(--panel);transform:scale(1.18)}
+    .quick-react-btn:active{transform:scale(.92)}
+    .quick-react-btn.active{background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 1.5px var(--accent)}
+    .sheet-actions{display:flex;flex-direction:column;gap:4px}
+    .sheet-action-btn{width:100%;border:0;background:transparent;border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:550;color:var(--text);text-align:left;transition:background .14s}
+    .sheet-action-btn:hover{background:var(--panel-soft)}
+    .sheet-action-btn .icon{width:18px;height:18px;color:var(--muted)}
+    .sheet-action-btn.danger{color:#ef4444}
+    .sheet-action-btn.danger .icon{color:#ef4444}
+    .sheet-action-btn.danger:hover{background:rgba(239,68,68,.09)}
+
+    .loading-older{display:flex;justify-content:center;padding:0 0 14px}
+    .typing-indicator{height:24px;flex:none;padding:0 clamp(14px,4vw,64px);font-size:11.5px;font-weight:500;color:var(--accent);display:flex;align-items:center;gap:7px}
+    .typing-dots{display:inline-flex;gap:3px}
+    .typing-dots i{width:5px;height:5px;background:var(--accent);border-radius:50%;animation:bounce 1s infinite ease-in-out}
+    .typing-dots i:nth-child(2){animation-delay:.15s}
+    .typing-dots i:nth-child(3){animation-delay:.3s}
+    @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+
+    .scroll-bottom{position:absolute;right:24px;bottom:106px;z-index:3;box-shadow:var(--shadow);background:var(--panel);border:1px solid var(--border);border-radius:50%}
+
+    /* Composer Bar */
+    .composer-wrap{background:var(--panel-glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:10px clamp(12px,4vw,60px) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);flex:none;z-index:4}
+    .reply-preview{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;background:var(--panel-soft);border:1px solid var(--border);border-radius:13px}
+    .reply-preview .reply-line{width:3.5px;height:30px;border-radius:99px;background:var(--accent-grad)}
+    .reply-preview .reply-copy{flex:1;min-width:0}
+    .reply-copy strong{display:block;color:var(--accent);font-size:11.5px}
+    .reply-copy span{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+    .compose-row{display:flex;align-items:flex-end;gap:9px}
+    .compose-row>.icon-btn{margin-bottom:2px;border-radius:50%}
+    .compose-box{flex:1;min-width:0;display:flex;align-items:flex-end;border:1.5px solid var(--border);border-radius:24px;background:var(--panel-soft);padding:3px 6px 3px 16px;transition:border-color .16s,box-shadow .16s,background .16s}
+    .compose-box:focus-within{border-color:rgba(var(--accent-rgb),.55);background:var(--panel);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.11)}
+    .compose-box textarea{border:0;outline:0;resize:none;max-height:130px;min-height:38px;flex:1;background:transparent;color:var(--text);padding:9px 0;font-size:14px;line-height:1.42}
+    .compose-box textarea::placeholder{color:var(--muted-2)}
+    .compose-tools{display:flex;align-items:center;gap:1px}
+    .send-btn{width:44px;height:44px;border-radius:50%;background:var(--accent-grad);color:#fff;border:0;display:grid;place-items:center;flex:none;box-shadow:var(--shadow-accent);transition:transform .16s cubic-bezier(.16,1,.3,1),filter .16s;margin-bottom:1px}
+    .send-btn:hover{filter:brightness(1.08);transform:scale(1.06)}
+    .send-btn:active{transform:scale(.94)}
+    .send-btn .icon{width:19px;height:19px}
+    .char-counter{font-size:10px;color:var(--muted-2);text-align:right;padding:4px 12px 0}
+    .char-counter.limit{color:#ef4444;font-weight:600}
+
+    .emoji-popover{position:absolute;bottom:76px;left:18px;background:var(--panel);box-shadow:var(--shadow);border:1px solid var(--border);border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(6,38px);gap:4px;z-index:12;animation:modal-in .15s}
+    .emoji-popover button{width:38px;height:38px;border:0;border-radius:10px;background:transparent;font-size:21px;transition:transform .12s,background .12s}
+    .emoji-popover button:hover{background:var(--panel-soft);transform:scale(1.15)}
+
+    /* 05 · Modals, Sheets, Menus & Toasts */
+    .modal-host{position:fixed;inset:0;z-index:100;pointer-events:none}
+    .modal-backdrop{position:absolute;inset:0;background:rgba(7,12,24,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;pointer-events:auto;animation:fade-in .16s}
+    .modal-card{width:min(100%,480px);max-height:min(86dvh,760px);background:var(--panel);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;animation:modal-in .2s cubic-bezier(.16,1,.3,1)}
+    .modal-card.wide{width:min(100%,720px)}
+    .modal-card.tall{height:min(82dvh,740px)}
+    .modal-card.sheet-right{margin-left:auto;margin-right:0;height:100%;max-height:100%;width:min(420px,100%);border-radius:22px 0 0 22px;animation:slide-in .22s cubic-bezier(.16,1,.3,1)}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);flex:none}
+    .modal-head h3{margin:0;font-size:17px;font-weight:750;letter-spacing:-.025em}
+    .modal-body{padding:20px 22px;overflow:auto;flex:1}
+    .modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex:none}
+    .modal-subtitle{font-size:13px;color:var(--muted);line-height:1.6;margin:-4px 0 18px}
+    .modal-section-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted-2);font-weight:750;margin:18px 0 10px}
+    .modal-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+    .modal-row:last-child{border-bottom:0}
+    .modal-row .row-content{min-width:0;flex:1}
+    .modal-row strong{font-size:13.5px;display:block;font-weight:650}
+    .modal-row small{font-size:11.5px;color:var(--muted);display:block;margin-top:3px;line-height:1.45}
+    .modal-row .row-actions{display:flex;gap:6px;align-items:center}
+
+    .seg-tabs{display:flex;gap:5px;padding:4px;background:var(--panel-soft);border:1px solid var(--border);border-radius:13px;margin-bottom:18px}
+    .seg-tabs button{border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:10px;font-size:12.5px;font-weight:600;flex:1;transition:all .16s}
+    .seg-tabs button.active{color:var(--accent);background:var(--panel);font-weight:700;box-shadow:var(--shadow-sm)}
+
+    .settings-layout{display:grid;grid-template-columns:160px 1fr;gap:20px;min-height:340px}
+    .settings-tabs{display:flex;flex-direction:column;gap:4px}
+    .settings-tabs button{border:0;border-radius:11px;padding:10px 11px;text-align:left;background:transparent;color:var(--muted);font-size:12.5px;font-weight:550;display:flex;align-items:center;gap:9px;transition:all .15s}
+    .settings-tabs button:hover{background:var(--panel-soft);color:var(--text)}
+    .settings-tabs button.active{background:rgba(var(--accent-rgb),.12);color:var(--accent);font-weight:650}
+    .settings-tabs .icon{width:16px;height:16px}
+    .settings-content{min-width:0}
+    .setting-card{border:1px solid var(--border);background:var(--panel-soft);border-radius:16px;padding:16px;margin-bottom:12px}
+    .setting-card h4{margin:0 0 4px;font-size:13.5px}
+    .setting-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+    .setting-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+    .setting-row:last-child{border:0;padding-bottom:0}
+    .setting-row strong{font-size:13px;display:block;font-weight:600}
+    .setting-row small{font-size:11.5px;color:var(--muted);display:block;margin-top:3px;line-height:1.45}
+
+    .switch{width:44px;height:25px;border-radius:99px;border:0;background:var(--border-strong);padding:3px;transition:background .2s;flex:none}
+    .switch:after{content:"";display:block;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.16,1,.3,1);box-shadow:0 2px 5px rgba(0,0,0,.2)}
+    .switch.on{background:var(--accent-grad)}
+    .switch.on:after{transform:translateX(19px)}
+
+    .notification-item{display:flex;gap:12px;padding:13px 10px;border-radius:13px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .14s}
+    .notification-item:hover{background:var(--panel-soft)}
+    .notification-item.unread{background:rgba(var(--accent-rgb),.06)}
+    .notification-item .notif-copy{flex:1;min-width:0}
+    .notification-item strong{font-size:12.5px}
+    .notification-item p{font-size:12px;margin:4px 0;color:var(--muted);line-height:1.45}
+    .notification-item time{font-size:10.5px;color:var(--muted-2)}
+
+    .empty-inline{padding:32px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.65}
+    .mini-result{display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border);padding:11px 6px;border-radius:12px;transition:background .14s}
+    .mini-result:hover{background:var(--panel-soft)}
+    .mini-result:last-child{border-bottom:0}
+    .mini-result .result-copy{min-width:0;flex:1}
+    .mini-result strong{font-size:13.5px;display:block}
+    .mini-result small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;line-height:1.4}
+
+    .warning-note{border:1px solid rgba(245,158,11,.3);background:rgba(245,158,11,.09);color:#b45309;border-radius:13px;padding:12px 14px;font-size:11.5px;line-height:1.55;margin:10px 0}
+    body[data-theme="dark"] .warning-note{color:#fbbf24}
+    .danger-note{border-color:rgba(239,68,68,.28);background:rgba(239,68,68,.09);color:#dc2626}
+    body[data-theme="dark"] .danger-note{color:#f87171}
+    .result-count{font-size:11.5px;color:var(--muted);padding:4px 0 10px}
+
+    .toast-host{position:fixed;right:18px;top:18px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+    .toast{min-width:230px;max-width:min(380px,calc(100vw - 36px));display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--border);border-radius:14px;background:var(--panel-glass);backdrop-filter:blur(16px);box-shadow:var(--shadow);font-size:13px;font-weight:500;color:var(--text);animation:toast-in .22s cubic-bezier(.16,1,.3,1)}
+    .toast .icon{color:#22c55e}
+    .toast.error .icon{color:#ef4444}
+    .toast span:last-child{line-height:1.45}
+
+    .popup-menu{position:absolute;z-index:30;min-width:210px;padding:6px;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:16px;animation:modal-in .14s}
+    .popup-menu button{border:0;background:transparent;width:100%;text-align:left;border-radius:10px;padding:10px 11px;display:flex;align-items:center;gap:10px;color:var(--text);font-size:13px;font-weight:500;transition:background .12s}
+    .popup-menu button:hover{background:var(--panel-soft)}
+    .popup-menu button.danger{color:#ef4444}
+    .popup-menu .icon{width:16px;height:16px;color:var(--muted)}
+    .popup-menu button.danger .icon{color:#ef4444}
+
+    .member-list{max-height:360px;overflow:auto}
+    .code-box{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.18em;font-weight:800;background:var(--panel-soft);border:1.5px dashed rgba(var(--accent-rgb),.45);color:var(--accent);border-radius:15px;padding:18px;text-align:center;font-size:21px;margin:16px 0}
+    .link-copy{display:flex;gap:8px}
+    .link-copy input{flex:1;min-width:0;border:1px solid var(--border);border-radius:11px;background:var(--panel-soft);color:var(--text);padding:10px;font-size:12px}
+
+    /* 06 · Mobile Navigation & Responsive Breakpoints */
+    .mobile-nav{display:none}
+    .mobile-nav button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;font-weight:600;min-width:62px;padding:7px 12px;border-radius:14px;transition:all .16s}
+    .mobile-nav button.active{color:var(--accent);background:rgba(var(--accent-rgb),.11)}
+    .mobile-nav .icon{width:20px;height:20px}
+    .mobile-menu-scrim{display:none}
+
+    @media(max-width:1160px){
+      .app-shell{grid-template-columns:78px 320px minmax(0,1fr)}
+      .sidebar{padding:17px 8px 12px}
+      .sidebar-head{justify-content:center;padding:0 0 18px}
+      .sidebar-brand .brand-name,.sidebar-profile .profile-info,.sidebar-profile>.profile-arrow,.nav-section-title,.nav-item span:nth-child(2),.sidebar-footer .footer-label{display:none}
+      .sidebar-brand .brand-mark{width:38px;height:38px}
+      .sidebar-profile{justify-content:center;padding:8px 0;border:0;box-shadow:none;background:transparent}
+      .nav-item{justify-content:center;padding:11px 5px}
+      .nav-item .icon{width:20px;height:20px}
+      .nav-item .badge{position:absolute;transform:translate(14px,-12px);min-width:17px;height:17px;font-size:9px}
+      .sidebar-footer{justify-content:center}
+    }
+    @media(max-width:840px){
+      .app-shell{grid-template-columns:72px minmax(280px,37vw) minmax(0,1fr)}
+      .chat-header{padding:0 12px}
+      .messages-scroll{padding-left:18px;padding-right:18px}
+      .composer-wrap{padding-left:16px;padding-right:16px}
+      .header-actions .desktop-only{display:none}
+    }
+    @media(max-width:680px){
+      html,body{height:100%;overflow:hidden}
+      .auth-screen{grid-template-columns:1fr;min-height:100dvh}
+      .auth-brand{display:none}
+      .auth-form-wrap{padding:24px;align-items:center}
+      .auth-card{max-width:420px}
+      .auth-card:before{content:"";display:block;width:52px;height:52px;background:var(--accent-grad);border-radius:17px;margin:0 auto 22px;box-shadow:var(--shadow-accent)}
+      .app-shell{display:block;position:relative;height:100dvh}
+      .sidebar{position:fixed;top:0;bottom:0;left:0;width:min(295px,85vw);padding:18px 13px 15px;transform:translateX(-105%);box-shadow:var(--shadow);z-index:60}
+      .sidebar.mobile-open{transform:translateX(0)}
+      .sidebar-head{justify-content:space-between;padding:0 7px 15px}
+      .sidebar-brand .brand-name{display:inline}
+      .sidebar-profile{justify-content:flex-start;padding:10px;border:1px solid var(--border);background:var(--panel)}
+      .sidebar-profile .profile-info{display:block}
+      .sidebar-profile>.profile-arrow{display:inline-flex}
+      .nav-section-title{display:block}
+      .nav-item{justify-content:flex-start;padding:10px 12px}
+      .nav-item span:nth-child(2){display:inline}
+      .nav-item .badge{position:static;transform:none}
+      .sidebar-footer{justify-content:space-between}
+      .sidebar-footer .footer-label{display:inline}
+      .mobile-menu-scrim{position:fixed;inset:0;background:rgba(7,12,24,.45);backdrop-filter:blur(3px);z-index:55;display:none}
+      .mobile-menu-scrim.open{display:block}
+      .chat-list-pane{position:absolute;inset:0 0 calc(64px + env(safe-area-inset-bottom));border:0;display:flex}
+      .chat-list-pane.mobile-hidden{display:none}
+      .chat-pane{position:absolute;inset:0 0 0;display:none;z-index:12}
+      .app-shell.chat-open .chat-pane{display:flex}
+      .app-shell.chat-open .chat-list-pane,.app-shell.chat-open .mobile-nav{display:none}
+      .chat-header{height:62px;padding:0 10px;gap:8px}
+      .header-back{display:inline-flex;width:36px;height:36px}
+      .chat-header .header-avatar{width:38px;height:38px}
+      .header-details strong{font-size:14.5px}
+      .header-details span{font-size:11px}
+      .messages-scroll{padding:16px 12px 12px}
+      .message-stack{max-width:84%}
+      .msg-hover-actions{display:none!important}
+      .composer-wrap{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+      .compose-row{gap:6px}
+      .compose-row>.icon-btn{width:36px;height:38px}
+      .compose-box{padding-left:14px}
+      .compose-box textarea{font-size:14.5px;min-height:38px}
+      .send-btn{width:42px;height:42px}
+      .typing-indicator{padding:0 14px;height:22px}
+      .scroll-bottom{right:14px;bottom:92px}
+      .mobile-nav{position:absolute;bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom));padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--panel-glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:8}
+      .modal-backdrop{padding:0;align-items:flex-end}
+      .modal-card,.modal-card.wide,.modal-card.tall{width:100%;max-height:90dvh;border-radius:24px 24px 0 0}
+      .modal-card.sheet-right{width:100%;height:92dvh;max-height:92dvh;border-radius:24px 24px 0 0;margin:0;animation:modal-in .22s}
+      .modal-body{padding:18px}
+      .modal-head{padding:16px 18px}
+      .modal-foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
+      .settings-layout{grid-template-columns:1fr;gap:12px;min-height:0}
+      .settings-tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none}
+      .settings-tabs button{white-space:nowrap;flex:none;padding:9px 12px}
+      .settings-tabs button .icon{display:none}
+      .toast-host{top:12px;right:12px}
+      .chat-list{padding-bottom:22px}
+      .online-strip{min-height:82px}
+      .list-header{padding:14px 14px 10px}
+      .filter-tabs{padding-left:14px}
+      .chat-header .icon-btn{width:36px;height:36px}
+    }
+    @media(max-width:380px){
+      .auth-form-wrap{padding:18px}
+      .auth-card h2{font-size:24px}
+      .chat-header .header-actions .optional{display:none}
+      .filter-chip{padding:6px 11px}
+      .chat-item{gap:9px;padding:9px 8px}
+      .chat-item>.avatar{width:40px;height:40px}
+    }
+    @keyframes fade-in{from{opacity:0}to{opacity:1}}
+    @keyframes modal-in{from{opacity:.4;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes slide-in{from{transform:translateX(28px);opacity:.6}to{transform:translateX(0);opacity:1}}
+    @keyframes toast-in{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes msgPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body data-theme="light" data-wall="default">
+  <!-- 07 · Authentication screen -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-brand">
+      <div class="brand-row"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3.8 10.7c-1.2.5-1.2 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.7.1 1 .8 1 .5 0 .8-.2 1.1-.5l2.5-2.4 4.3 3.1c.8.5 1.4.2 1.6-.7L22.8 5c.3-1.1-.4-1.6-1.8-1Z"/><path d="m8.1 13.4 9.8-6.2-7.8 7.4"/></svg></span><span>Orbit</span></div>
+      <div class="brand-copy"><div class="eyebrow">A calmer way to stay close</div><h1>Good conversations move with you.</h1><p>Private messages, lively rooms, and the people you care about — together in one simple place.</p><div class="brand-features"><span class="feature-pill"><span class="icon" data-icon="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>Private by design</span><span class="feature-pill"><span class="icon" data-icon="zap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-3 9h7L10 22l2-9H5l8-11Z"/></svg></span>Live conversations</span><span class="feature-pill"><span class="icon" data-icon="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Your people, together</span></div></div>
+      <div class="auth-foot">A text-first messenger, inspired by the best of modern chat.</div><div class="auth-decor"></div>
+    </div>
+    <div class="auth-form-wrap"><div class="auth-card">
+      <h2 id="authHeading">Welcome back</h2><p class="auth-subtitle" id="authSubtitle">Sign in with your username to continue your conversations.</p>
+      <div class="auth-tabs"><button type="button" class="active" data-action="auth-mode" data-mode="login">Sign in</button><button type="button" data-action="auth-mode" data-mode="signup">Create account</button></div>
+      <form id="authForm" novalidate onsubmit="return false">
+        <div class="field" id="fullNameField" hidden><label for="signupName">Full name</label><input id="signupName" name="fullName" maxlength="60" autocomplete="name" placeholder="How should people see you?"></div>
+        <div class="field"><label for="authUsername">Username</label><input id="authUsername" name="username" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="your_username" required><span class="hint">3–20 characters · lowercase letters, numbers, and underscores</span></div>
+        <div class="field"><label for="authPassword">Password</label><div class="password-wrap"><input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" required><button class="icon-btn sm" type="button" data-action="toggle-password" data-target="authPassword" aria-label="Show password"><span class="icon" data-icon="eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span></button></div><div class="password-meter" id="passwordMeter" data-strength="0" hidden><span></span><span></span><span></span><span></span></div></div>
+        <div class="field" id="confirmPasswordField" hidden><label for="confirmPassword">Confirm password</label><div class="password-wrap"><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter the password again"><button class="icon-btn sm" type="button" data-action="toggle-password" data-target="confirmPassword" aria-label="Show password"><span class="icon" data-icon="eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span></button></div></div>
+        <div id="authMessage" aria-live="polite"></div><button class="btn" id="authSubmit" type="submit"><span>Sign in</span><span class="icon" data-icon="arrow-right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></span></button>
+      </form>
+      <div class="auth-note" id="authNote"><b>Setup needed.</b> Paste your Firebase Web config and open this file from an HTTP/HTTPS address. ZArchiver's direct file preview cannot run the Firebase modules.</div>
+    </div></div>
+  </section>
+
+  <!-- 08 · Main Telegram-inspired application shell -->
+  <div class="app-shell hidden" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head"><div class="sidebar-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3.8 10.7c-1.2.5-1.2 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.7.1 1 .8 1 .5 0 .8-.2 1.1-.5l2.5-2.4 4.3 3.1c.8.5 1.4.2 1.6-.7L22.8 5c.3-1.1-.4-1.6-1.8-1Z"/><path d="m8.1 13.4 9.8-6.2-7.8 7.4"/></svg></span><span class="brand-name">Orbit</span></div><button class="icon-btn sm" data-action="toggle-nav" aria-label="Close menu"><span class="icon" data-icon="menu"></span></button></div>
+      <button class="sidebar-profile" data-action="my-profile"><span class="avatar" id="sidebarAvatar">?</span><span class="profile-info"><strong id="sidebarName">Your profile</strong><span id="sidebarUsername">@username</span></span><span class="icon profile-arrow" data-icon="chevron-right"></span></button>
+      <div class="nav-section"><div class="nav-section-title">Messages</div>
+        <button class="nav-item active" data-action="view" data-view="all"><span class="icon" data-icon="message"></span><span>All chats</span><span class="badge nav-count" id="allUnread" hidden>0</span></button>
+        <button class="nav-item" data-action="view" data-view="private"><span class="icon" data-icon="user"></span><span>Private chats</span></button>
+        <button class="nav-item" data-action="view" data-view="groups"><span class="icon" data-icon="users"></span><span>Groups &amp; rooms</span></button>
+        <button class="nav-item" data-action="open-general"><span class="icon" data-icon="globe"></span><span>General Room</span></button>
+        <button class="nav-item" data-action="random-room"><span class="icon" data-icon="shuffle"></span><span>Random Room</span></button>
+        <button class="nav-item" data-action="view" data-view="private-rooms"><span class="icon" data-icon="lock"></span><span>Private Rooms</span></button>
+      </div>
+      <div class="nav-section"><div class="nav-section-title">People</div>
+        <button class="nav-item" data-action="friends"><span class="icon" data-icon="users"></span><span>Friends</span><span class="badge nav-count" id="requestBadge" hidden>0</span></button>
+        <button class="nav-item" data-action="view" data-view="archived"><span class="icon" data-icon="archive"></span><span>Archived chats</span></button>
+        <button class="nav-item" data-action="notifications"><span class="icon" data-icon="bell"></span><span>Notifications</span><span class="badge nav-count" id="notificationBadge" hidden>0</span></button>
+      </div>
+      <div class="sidebar-spacer"></div><div class="sidebar-bottom"><button class="nav-item" data-action="settings"><span class="icon" data-icon="settings"></span><span>Settings</span></button><div class="sidebar-footer"><span><i class="connection-dot" id="connectionDot"></i><span class="footer-label" id="connectionText">Connected</span></span><button class="icon-btn sm" data-action="logout" title="Sign out"><span class="icon" data-icon="logout"></span></button></div></div>
+    </aside>
+    <div class="mobile-menu-scrim" id="mobileMenuScrim" data-action="toggle-nav"></div>
+
+    <section class="chat-list-pane" id="chatListPane">
+      <header class="list-header"><div class="list-title-row"><h2 id="listHeading">Chats</h2><div class="list-title-actions"><button class="icon-btn sm" data-action="friends" title="Find people"><span class="icon" data-icon="user-plus"></span></button><button class="icon-btn sm" data-action="rooms" title="Create or join a room"><span class="icon" data-icon="lock"></span></button><button class="icon-btn sm" data-action="notifications" title="Notifications"><span class="icon" data-icon="bell"></span></button><button class="icon-btn sm" data-action="toggle-nav" title="Menu"><span class="icon" data-icon="menu"></span></button></div></div><label class="search-input-wrap"><span class="icon" data-icon="search"></span><input id="chatSearch" type="search" placeholder="Search chats" autocomplete="off"><kbd style="font-size:9px;color:var(--muted-2);border:1px solid var(--border);border-radius:4px;padding:2px 4px">⌘ K</kbd></label></header>
+      <div class="filter-tabs" id="filterTabs"><button class="filter-chip active" data-action="view" data-view="all">All</button><button class="filter-chip" data-action="view" data-view="private">Personal</button><button class="filter-chip" data-action="view" data-view="groups">Rooms</button></div>
+      <div class="online-strip"><div class="online-strip-head"><span>ONLINE FRIENDS</span><button class="btn ghost small" data-action="friends">See all</button></div><div class="online-faces" id="onlineFriends"><span class="hint">Your online friends appear here</span></div></div>
+      <div class="chat-list" id="chatList"><div class="chat-list-empty">Loading your conversations…</div></div>
+    </section>
+
+    <main class="chat-pane" id="chatPane">
+      <div class="empty-state" id="emptyState"><div class="empty-illustration"><span class="icon" data-icon="message"></span></div><h2>Your conversations, all in one place</h2><p>Choose a chat to pick up where you left off, or find a friend and start something new.</p><button class="btn small" style="margin-top:20px" data-action="friends"><span class="icon" data-icon="user-plus"></span>Find people</button></div>
+      <section class="chat-active hidden" id="activeChat">
+        <header class="chat-header"><button class="icon-btn header-back" data-action="back-to-chats" aria-label="Back to chats"><span class="icon" data-icon="arrow-left"></span></button><span class="avatar header-avatar" id="headerAvatar">?</span><div class="header-details"><strong id="headerName">Conversation</strong><span id="headerStatus">Loading…</span></div><div class="header-actions"><button class="icon-btn desktop-only" data-action="search-messages" title="Search messages"><span class="icon" data-icon="search"></span></button><button class="icon-btn optional" data-action="show-members" title="Members"><span class="icon" data-icon="users"></span></button><button class="icon-btn" data-action="chat-menu" title="More"><span class="icon" data-icon="more"></span></button></div></header>
+        <div class="messages-scroll" id="messagesScroll"><div class="loading-older" id="olderWrap" hidden><button class="btn secondary small" data-action="load-older">Load earlier messages</button></div><div id="messageList"></div></div>
+        <div class="typing-indicator" id="typingIndicator"></div><button class="icon-btn scroll-bottom" id="scrollBottom" data-action="scroll-bottom" title="Scroll to latest" hidden><span class="icon" data-icon="chevron-down"></span></button>
+        <div class="composer-wrap"><div id="replyPreview" class="reply-preview" hidden></div><div class="compose-row"><button class="icon-btn" data-action="toggle-emoji" title="Add emoji"><span class="icon" data-icon="smile"></span></button><div class="compose-box"><textarea id="messageInput" rows="1" maxlength="4000" placeholder="Write a message…"></textarea><div class="compose-tools"><button class="icon-btn sm" data-action="toggle-emoji" title="Emoji"><span class="icon" data-icon="smile"></span></button></div></div><button class="send-btn" data-action="send-message" title="Send"><span class="icon" data-icon="send"></span></button></div><div class="char-counter" id="charCounter">0 / 4000</div></div>
+        <div class="emoji-popover hidden" id="emojiPopover"><button data-emoji="😀">😀</button><button data-emoji="😂">😂</button><button data-emoji="🥰">🥰</button><button data-emoji="👍">👍</button><button data-emoji="❤️">❤️</button><button data-emoji="🎉">🎉</button><button data-emoji="🔥">🔥</button><button data-emoji="🙏">🙏</button><button data-emoji="😊">😊</button><button data-emoji="👀">👀</button><button data-emoji="✨">✨</button><button data-emoji="🤔">🤔</button></div>
+      </section>
+    </main>
+    <nav class="mobile-nav"><button class="active" data-action="mobile-tab" data-tab="chats"><span class="icon" data-icon="message"></span>Chats</button><button data-action="friends"><span class="icon" data-icon="users"></span>Friends</button><button data-action="view" data-view="groups"><span class="icon" data-icon="globe"></span>Rooms</button><button data-action="settings"><span class="icon" data-icon="settings"></span>Settings</button></nav>
+  </div>
+  <div class="modal-host" id="modalHost"></div><div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <!-- Tiny non-module fallback keeps the auth tabs responsive if an offline/file preview blocks Firebase imports. -->
+  <script>
+    window.__orbitFirebaseModuleLoaded = false;
+    document.addEventListener('click', function (event) {
+      if (window.__orbitFirebaseModuleLoaded) return;
+      const button = event.target.closest('[data-action="auth-mode"]');
+      if (!button) return;
+      event.preventDefault(); event.stopImmediatePropagation();
+      const mode = button.dataset.mode;
+      const signup = mode === 'signup';
+      document.getElementById('fullNameField').hidden = !signup;
+      document.getElementById('confirmPasswordField').hidden = !signup;
+      document.getElementById('passwordMeter').hidden = !signup;
+      document.getElementById('authHeading').textContent = signup ? 'Create your account' : 'Welcome back';
+      document.getElementById('authSubtitle').textContent = signup ? 'Choose a username and password to join Orbit.' : 'Sign in with your username to continue your conversations.';
+      document.querySelectorAll('.auth-tabs button').forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
+      document.getElementById('authSubmit').innerHTML = '<span>' + (signup ? 'Create account' : 'Sign in') + '</span><span aria-hidden="true">→</span>';
+      document.getElementById('authMessage').innerHTML = '';
+    }, true);
+    document.addEventListener('submit', function (event) {
+      if (event.target.id !== 'authForm' || window.__orbitFirebaseModuleLoaded) return;
+      event.preventDefault(); event.stopImmediatePropagation();
+      document.getElementById('authMessage').innerHTML = '<div class="form-error">The Firebase JavaScript module did not load. Open the HTTPS Netlify URL in Chrome and check your connection; a file preview cannot create accounts.</div>';
+    }, true);
+  </script>
+  <!-- Lucide CDN is progressive enhancement; the inline SVG renderer remains as the offline/preview fallback. -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <!-- 09 · Firebase + application logic. Everything is intentionally kept in this HTML file. -->
+  <script type="module">
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+    import { getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, deleteUser } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+    import { getFirestore, doc, collection, query, where, orderBy, limit, startAt, endAt, startAfter, getDoc, getDocs, onSnapshot, runTransaction, writeBatch, serverTimestamp, increment, deleteField, deleteDoc, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+    import { getDatabase, ref as rRef, onValue, onDisconnect, set as rSet, remove as rRemove, serverTimestamp as rServerTimestamp, push as rPush } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js';
+    window.__orbitFirebaseModuleLoaded = true;
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDBnLEefCekGMOktMZlCW4WMMQjgCvGX74",
+  authDomain: "dostchat-2cd4c.firebaseapp.com",
+  databaseURL: "https://dostchat-2cd4c-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dostchat-2cd4c",
+  storageBucket: "dostchat-2cd4c.firebasestorage.app",
+  messagingSenderId: "819381943882",
+  appId: "1:819381943882:web:8650835384eabc158c30b3",
+  measurementId: "G-XV4PFYHX8E"
+};
+    // ⬆️⬆️⬆️ PASTE ENDS HERE — DO NOT TOUCH ANYTHING BELOW ⬆️⬆️⬆️
+
+    // 09.2 · Initialization and small utilities
+    const isConfigured = Object.values(firebaseConfig).every(v => typeof v === 'string' && v && !v.startsWith('YOUR_'));
+    let app = null, auth = null, db = null, rtdb = null;
+    let authProvisioning = false, startingUid = null, randomHeartbeat = null;
+    if (isConfigured) {
+      try {
+        app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        auth = getAuth(app); db = getFirestore(app); rtdb = getDatabase(app);
+      } catch (err) { console.error(err); }
+    }
+    const $ = (s, root=document) => root.querySelector(s);
+    const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const initials = name => String(name || '?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase() || '?';
+    const colorPalette = ['#4c9ce5','#50a88e','#a274d1','#e38b58','#d16a83','#4e8cb8','#b28639','#6174bd'];
+    const colorFor = key => colorPalette[[...String(key||'')].reduce((n,c)=>n+c.charCodeAt(0),0)%colorPalette.length];
+    const fmtDate = value => { const d=toDate(value); if(!d)return ''; return d.toLocaleDateString([], {month:'short',day:'numeric'}); };
+    const toDate = value => { if(!value)return null; if(value instanceof Date)return value; if(typeof value==='number')return new Date(value); if(typeof value.toDate==='function')return value.toDate(); if(value.seconds)return new Date(value.seconds*1000); return null; };
+    const timeLabel = value => {const d=toDate(value);if(!d)return '';return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});};
+    function relativeLastSeen(value){const d=toDate(value);if(!d)return 'last seen a while ago';const diff=Math.max(0,Date.now()-d.getTime());if(diff<60_000)return 'last seen just now';if(diff<3600_000)return `last seen ${Math.floor(diff/60_000)} min ago`;if(diff<86400_000)return `last seen ${Math.floor(diff/3600_000)} hr ago`;if(diff<172800_000)return 'last seen yesterday';return `last seen ${d.toLocaleDateString([], {month:'short',day:'numeric'})}`;}
+    const tsMillis = value => toDate(value)?.getTime() || 0;
+    const msgText = value => String(value || '').slice(0,4000);
+    function avatarHTML(name, uid, size='') { const color=colorFor(uid||name); const cls=`avatar ${size}`.trim(); return `<span class="${cls}" style="background:${color}">${esc(initials(name))}</span>`; }
+    const defaultPrefs = {theme:'light',accent:'blue',wallpaper:'default',enterToSend:true,messagePreview:true,privacy:{onlineVisibility:'everyone',friendRequests:'everyone'},notifications:{messages:true,friendRequests:true,rooms:true}};
+    const accentMap={blue:['#3b82f6','#6366f1'],violet:['#8b5cf6','#d946ef'],teal:['#14b8a6','#0ea5e9'],rose:['#f43f5e','#fb7185'],amber:['#f59e0b','#f97316']};
+    const iconPaths={
+      lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',zap:'<path d="m13 2-3 9h7L10 22l2-9H5l8-11Z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',message:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',chevronRight:'<path d="m9 18 6-6-6-6"/>',chevronDown:'<path d="m6 9 6 6 6-6"/>',arrowRight:'<path d="M5 12h14m-7-7 7 7-7 7"/>',arrowLeft:'<path d="m12 19-7-7 7-7M5 12h14"/>',send:'<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>',smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8m-9 4h4"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 1.8Z"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5m5 5H9"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',shuffle:'<path d="m18 14 4 4-4 4m0-20 4 4-4 4M2 18h2.5a6 6 0 0 0 4.24-1.76l6.52-6.48A6 6 0 0 1 19.5 8H22M2 6h2.5a6 6 0 0 1 4.24 1.76M14 14.25l1.26 1.25A6 6 0 0 0 19.5 18H22"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',eyeOff:'<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10.6 10.6 0 0 0 4.1-.8"/>',check:'<path d="m5 12 4 4L19 6"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',reply:'<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',trash:'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>',pin:'<path d="m16 3 5 5-4 1-4 4 1 4-2 2-3-5-4-4 2-2 4 1 4-4Z"/><path d="m7 17-4 4"/>',forward:'<path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/>',ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',moon:'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/>',close:'<path d="m18 6-12 12M6 6l12 12"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',checkCircle:'<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',reply:'<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',userX:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5m0-5-5 5"/>',minusCircle:'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>',plus:'<path d="M12 5v14m-7-7h14"/>'
+    };
+    const lucideNames={lock:'lock',zap:'zap',users:'users',message:'message-circle',user:'user',userPlus:'user-plus',search:'search',bell:'bell',menu:'menu',chevronRight:'chevron-right',chevronDown:'chevron-down',arrowRight:'arrow-right',arrowLeft:'arrow-left',send:'send',smile:'smile',more:'ellipsis',archive:'archive',settings:'settings',logout:'log-out',globe:'globe',shuffle:'shuffle',eye:'eye',eyeOff:'eye-off',check:'check',copy:'copy',reply:'reply',edit:'pencil',trash:'trash-2',pin:'pin',forward:'forward',ban:'ban',moon:'moon',sun:'sun',info:'info',close:'x',clock:'clock',checkCircle:'circle-check',userX:'user-x',minusCircle:'circle-minus',plus:'plus'};
+    function paintIcons(root=document){const nodes=$$('[data-icon]',root);if(window.lucide?.createIcons){try{nodes.forEach(node=>node.dataset.lucide=lucideNames[node.dataset.icon]||node.dataset.icon);window.lucide.createIcons({attrs:{'stroke-width':1.8}});nodes.forEach(node=>node.removeAttribute('data-icon'));return;}catch{}}nodes.forEach(node=>{const key=node.dataset.icon;if(iconPaths[key])node.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${iconPaths[key]}</svg>`;});}
+    paintIcons();
+    const state={user:null,profile:null,prefs:structuredClone(defaultPrefs),authMode:'login',view:'all',chats:[],conversations:[],friendships:[],friends:[],incoming:[],outgoing:[],blockedIds:new Set(),chatSettings:{},roomLinks:[],roomReads:{},generalMeta:null,generalOnlineCount:0,randomMembership:null,randomRoom:null,privateRoomCache:{},privateRoomUnsubs:new Map(),profileCache:new Map(),presence:{},presenceUnsubs:new Map(),unsubs:[],chatUnsubs:[],presenceCleanup:null,generalPresenceUnsub:null,typingTimeout:null,typingWriteTimeout:null,activeChat:null,messages:new Map(),latestDocs:[],olderCursor:null,hiddenMessageIds:new Set(),pins:new Set(),replyTo:null,editingMessageId:null,modal:null,modalTab:'',usersFound:[],userSearchText:'',userSearchSeq:0,notifications:[],notifInitialized:false,knownNotificationIds:new Set(),notifiedIds:new Set(),friendshipsReady:false,chatQuery:'',emojiOpen:false,sessionEpoch:0,connectionKey:null,roomPresenceKey:null,roomMembers:[],currentTyping:[],mobileNavTab:'chats',pendingProfileData:null};
+    let activeMessageUnsub=null,activeMetaUnsub=null,activeTypingUnsub=null,activeHiddenUnsub=null,activePinsUnsub=null,activePresenceForUid=null;
+    const friendReqId=(from,to)=>`${from}_${to}`; const friendshipId=(a,b)=>[a,b].sort().join('_');
+    const makeAuthIdentifier=username=>`${username}@accounts.orbit.invalid`;
+    function toast(message,type='success'){const host=$('#toastHost');const el=document.createElement('div');el.className=`toast ${type==='error'?'error':''}`;el.innerHTML=`<span class="icon" data-icon="${type==='error'?'info':'checkCircle'}"></span><span>${esc(message)}</span>`;paintIcons(el);host.append(el);setTimeout(()=>el.remove(),3600);}
+    function setAuthMessage(message,type='error'){const box=$('#authMessage');box.innerHTML=message?`<div class="${type==='success'?'form-success':'form-error'}">${esc(message)}</div>`:'';}
+    function showAuth(){ $('#authScreen').classList.remove('hidden');$('#appShell').classList.add('hidden'); }
+    function showApp(){ $('#authScreen').classList.add('hidden');$('#appShell').classList.remove('hidden'); }
+    function authMode(mode){state.authMode=mode;$('#fullNameField').hidden=mode!=='signup';$('#confirmPasswordField').hidden=mode!=='signup';$('#passwordMeter').hidden=mode!=='signup';$('#authHeading').textContent=mode==='signup'?'Create your account':'Welcome back';$('#authSubtitle').textContent=mode==='signup'?'Choose a username and password to join Orbit.':'Sign in with your username to continue your conversations.';$('#authSubmit').innerHTML=`<span>${mode==='signup'?'Create account':'Sign in'}</span><span class="icon" data-icon="${mode==='signup'?'arrow-right':'arrow-right'}"></span>`;$$('.auth-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));setAuthMessage('');paintIcons($('#authSubmit'));}
+    function friendlyAuthError(err){const code=err?.code||'';if(code.includes('email-already-in-use'))return 'That username is already taken.';if(code.includes('invalid-credential')||code.includes('wrong-password')||code.includes('user-not-found'))return 'Username or password is incorrect.';if(code.includes('weak-password'))return 'Choose a stronger password (at least 8 characters).';if(code.includes('network-request-failed'))return 'Network error. Check your connection and try again.';if(code.includes('too-many-requests'))return 'Too many attempts. Wait a little and try again.';if(code.includes('operation-not-allowed'))return 'Enable Email/Password under Firebase Authentication → Sign-in method.';return err?.message?.includes('USERNAME_TAKEN')?'That username is already taken.':(err?.message||'Something went wrong. Please try again.');}
+    function usernameValid(name){return /^[a-z0-9_]{3,20}$/.test(name);}
+    async function handleAuthSubmit(event){event.preventDefault();if(!isConfigured||!auth||!db){setAuthMessage('Add your Firebase web configuration in the marked section of index.html, then reload.');return;}const username=$('#authUsername').value.trim().toLowerCase();const password=$('#authPassword').value;const submit=$('#authSubmit');if(!usernameValid(username)){setAuthMessage('Username must be 3–20 lowercase letters, numbers, or underscores.');return;}if(password.length<8){setAuthMessage('Password must be at least 8 characters.');return;}submit.disabled=true;submit.innerHTML='<span class="typing-dots"><i></i><i></i><i></i></span> Please wait';
+      try{if(state.authMode==='signup'){const fullName=$('#signupName').value.trim();const confirm=$('#confirmPassword').value;if(fullName.length<2||fullName.length>60)throw new Error('Enter a full name between 2 and 60 characters.');if(password!==confirm)throw new Error('The passwords do not match.');authProvisioning=true;const credentials=await createUserWithEmailAndPassword(auth,makeAuthIdentifier(username),password);state.pendingProfileData={uid:credentials.user.uid,username,fullName};try{const userRef=doc(db,'users',credentials.user.uid),usernameRef=doc(db,'usernames',username),prefsRef=doc(db,'users',credentials.user.uid,'settings','preferences');await runTransaction(db,async tx=>{const existing=await tx.get(usernameRef);if(existing.exists())throw new Error('USERNAME_TAKEN');tx.set(usernameRef,{uid:credentials.user.uid,createdAt:serverTimestamp()});tx.set(userRef,{uid:credentials.user.uid,fullName,username,bio:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});tx.set(prefsRef,defaultPrefs);});state.pendingProfileData=null;authProvisioning=false;setAuthMessage('Account created. Welcome to Orbit!','success');await startSession(credentials.user);}
+        catch(err){state.pendingProfileData=null;authProvisioning=false;try{await deleteUser(credentials.user);}catch{}throw err;}}
+      else{let loginEmail=makeAuthIdentifier(username);try{const uSnap=await getDoc(doc(db,'usernames',username));if(uSnap.exists()&&uSnap.data()?.authEmail)loginEmail=uSnap.data().authEmail;}catch{}await signInWithEmailAndPassword(auth,loginEmail,password);setAuthMessage('Signed in. Loading your chats…','success');}
+      }catch(err){authProvisioning=false;setAuthMessage(friendlyAuthError(err));}finally{submit.disabled=false;submit.innerHTML=`<span>${state.authMode==='signup'?'Create account':'Sign in'}</span><span class="icon" data-icon="arrow-right"></span>`;paintIcons(submit);}}
+    $('#authForm').addEventListener('submit',handleAuthSubmit);
+    $('#authPassword').addEventListener('input',e=>{const p=e.target.value;let n=0;if(p.length>=8)n++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))n++;if(/\d/.test(p))n++;if(/[^a-zA-Z0-9]/.test(p))n++;$('#passwordMeter').dataset.strength=String(n);});
+
+    // 09.3 · Session lifecycle and Firebase listeners
+    function addUnsub(fn){if(typeof fn==='function')state.unsubs.push(fn);}
+    function clearFns(list){list.splice(0).forEach(fn=>{try{fn();}catch{}});}
+    function stopChatWatchers(){if(randomHeartbeat){clearInterval(randomHeartbeat);randomHeartbeat=null;}if(activeMessageUnsub){activeMessageUnsub();activeMessageUnsub=null;}if(activeMetaUnsub){activeMetaUnsub();activeMetaUnsub=null;}if(activeTypingUnsub){activeTypingUnsub();activeTypingUnsub=null;}if(activeHiddenUnsub){activeHiddenUnsub();activeHiddenUnsub=null;}if(activePinsUnsub){activePinsUnsub();activePinsUnsub=null;}if(state.typingTimeout)clearTimeout(state.typingTimeout);if(state.typingWriteTimeout)clearTimeout(state.typingWriteTimeout);state.typingTimeout=null;state.typingWriteTimeout=null;}
+    function stopSession(){state.sessionEpoch++;stopChatWatchers();if(randomHeartbeat){clearInterval(randomHeartbeat);randomHeartbeat=null;}if(state.generalPresenceUnsub){try{state.generalPresenceUnsub();}catch{}state.generalPresenceUnsub=null;}clearFns(state.unsubs);state.privateRoomUnsubs.forEach(fn=>{try{fn();}catch{}});state.privateRoomUnsubs.clear();state.privateRoomCache={};state.presenceUnsubs.forEach(fn=>{try{fn();}catch{}});state.presenceUnsubs.clear();if(state.presenceCleanup){try{state.presenceCleanup();}catch{}state.presenceCleanup=null;}state.user=null;state.profile=null;state.activeChat=null;state.messages.clear();state.chats=[];state.conversations=[];state.friends=[];state.friendships=[];state.incoming=[];state.outgoing=[];state.blockedIds=new Set();state.roomLinks=[];state.chatSettings={};state.roomReads={};state.randomRoom=null;state.randomMembership=null;state.presence={};state.notifications=[];state.notifInitialized=false;state.knownNotificationIds.clear();state.profileCache.clear();state.modal=null;$('#modalHost').innerHTML='';document.body.classList.remove('chat-open');}
+    async function startSession(user){if(!db||!user||authProvisioning)return;if(startingUid===user.uid&&state.user?.uid===user.uid)return;startingUid=user.uid;stopSession();state.user=user;const epoch=state.sessionEpoch;showApp();$('#chatList').innerHTML='<div class="chat-list-empty">Loading conversations…</div>';try{const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists()){if(state.pendingProfileData?.uid===user.uid)return;toast('Your profile is missing. Check Firestore rules or recreate the account.','error');return;}state.profile=snap.data();state.profileCache.set(user.uid,state.profile);setupUserListeners(epoch);renderProfileBits();loadPresence();}
+      catch(err){console.error(err);toast('Could not load your profile. Check Firebase configuration and Firestore rules.','error');}finally{startingUid=null;}}
+    function setupUserListeners(epoch){const uid=state.user.uid;
+      addUnsub(onSnapshot(doc(db,'users',uid),snap=>{if(epoch!==state.sessionEpoch||!snap.exists())return;state.profile=snap.data();state.profileCache.set(uid,state.profile);renderProfileBits();buildChatList();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(doc(db,'users',uid,'settings','preferences'),snap=>{if(epoch!==state.sessionEpoch)return;state.prefs=snap.exists()?mergePrefs(snap.data()):structuredClone(defaultPrefs);applyPrefs();if(state.presenceCleanup)updatePresenceVisibility();if(state.modal?.type==='settings')renderSettingsContent();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(query(collection(db,'friendships'),where('participants','array-contains',uid),orderBy('createdAt','desc'),limit(150)),snap=>{state.friendships=snap.docs.map(d=>({id:d.id,...d.data()}));state.friends=state.friendships.flatMap(f=>f.participants.filter(x=>x!==uid));state.friendshipsReady=true;state.friends.forEach(id=>{watchPresence(id);fetchProfile(id);});renderFriendsStrip();if(state.modal?.type==='friends')renderFriendsContent();buildChatList();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(query(collection(db,'friendRequests'),where('toUid','==',uid),where('status','==','pending'),orderBy('createdAt','desc'),limit(100)),snap=>{state.incoming=snap.docs.map(d=>({id:d.id,...d.data()}));updateRequestBadge();if(state.modal?.type==='friends')renderFriendsContent();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(query(collection(db,'friendRequests'),where('fromUid','==',uid),where('status','==','pending'),orderBy('createdAt','desc'),limit(100)),snap=>{state.outgoing=snap.docs.map(d=>({id:d.id,...d.data()}));if(state.modal?.type==='friends')renderFriendsContent();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(collection(db,'blocks',uid,'users'),snap=>{state.blockedIds=new Set(snap.docs.map(d=>d.id));buildChatList();renderMessages();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(query(collection(db,'conversations'),where('participants','array-contains',uid),orderBy('updatedAt','desc'),limit(100)),snap=>{state.conversations=snap.docs.map(d=>({id:d.id,...d.data()}));const people=[...new Set(state.conversations.flatMap(c=>c.participants||[]).filter(x=>x!==uid))];people.forEach(fetchProfile);buildChatList();if(state.activeChat?.kind==='dm'){const fresh=state.conversations.find(c=>c.id===state.activeChat.id);if(fresh)state.activeChat={...state.activeChat,...fresh};renderActiveHeader();renderMessages();}},err=>handleListenError(err)));
+      addUnsub(onSnapshot(collection(db,'users',uid,'chatSettings'),snap=>{state.chatSettings=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));buildChatList();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(collection(db,'users',uid,'roomReads'),snap=>{state.roomReads=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));buildChatList();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(collection(db,'users',uid,'roomLinks'),snap=>{state.roomLinks=snap.docs.map(d=>({id:d.id,...d.data()}));state.roomLinks.forEach(link=>fetchPrivateRoom(link.roomId||link.id));buildChatList();if(state.modal?.type==='rooms')renderRoomList();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(doc(db,'randomMemberships',uid),snap=>{state.randomMembership=snap.exists()?snap.data():null;if(state.randomMembership?.roomId)fetchRandomRoom(state.randomMembership.roomId);else{state.randomRoom=null;buildChatList();}},err=>handleListenError(err)));
+      addUnsub(onSnapshot(doc(db,'rooms','general'),snap=>{state.generalMeta=snap.exists()?snap.data():null;buildChatList();if(state.activeChat?.kind==='general')renderActiveHeader();},err=>handleListenError(err)));
+      addUnsub(onSnapshot(query(collection(db,'notifications',uid,'items'),orderBy('createdAt','desc'),limit(60)),snap=>{const next=snap.docs.map(d=>({id:d.id,...d.data()}));if(state.notifInitialized){for(const n of next){if(!state.knownNotificationIds.has(n.id)&&n.actorUid!==uid){state.notifiedIds.add(n.id);const enabled=n.type==='message'?state.prefs.notifications.messages:['friend_request','friend_accepted'].includes(n.type)?state.prefs.notifications.friendRequests:state.prefs.notifications.rooms;if(enabled)toast(n.text||'You have a new notification.');}}}state.notifInitialized=true;next.forEach(n=>state.knownNotificationIds.add(n.id));state.notifications=next;updateNotificationBadge();if(state.modal?.type==='notifications')renderNotifications();},err=>handleListenError(err)));
+    }
+    function mergePrefs(p){return {...structuredClone(defaultPrefs),...p,privacy:{...defaultPrefs.privacy,...p?.privacy},notifications:{...defaultPrefs.notifications,...p?.notifications}};}
+    function handleListenError(err){console.error('Firebase listener:',err);if(err?.code==='permission-denied')toast('A Firestore permission was denied. Review the supplied security rules.','error');else if(err?.code==='unavailable')setConnection(false);}
+    function setConnection(online){$('#connectionText').textContent=online?'Connected':'Reconnecting…';$('#connectionDot').classList.toggle('offline',!online);}
+    function renderProfileBits(){if(!state.profile)return;$('#sidebarName').textContent=state.profile.fullName||'Your profile';$('#sidebarUsername').textContent='@'+(state.profile.username||'username');$('#sidebarAvatar').textContent=initials(state.profile.fullName);$('#sidebarAvatar').style.background=colorFor(state.user.uid);}
+    function applyPrefs(){const p=state.prefs||defaultPrefs;document.body.dataset.theme=p.theme==='dark'?'dark':'light';document.body.dataset.wall=p.wallpaper||'default';const pair=accentMap[p.accent]||accentMap.blue;const hex=pair[0],hex2=pair[1];document.documentElement.style.setProperty('--accent',hex);document.documentElement.style.setProperty('--accent-2',hex2);const rgb=hex.match(/[\da-f]{2}/gi).map(x=>parseInt(x,16)).join(',');document.documentElement.style.setProperty('--accent-rgb',rgb);document.documentElement.style.setProperty('--accent-strong',hex);}
+
+    // 09.4 · Presence: one RTDB connection record per browser session (safe multi-session presence)
+    function loadPresence(){if(!rtdb||!state.user)return;const uid=state.user.uid;const connectionKey=rPush(rRef(rtdb,`presence/${uid}/connections`)).key;const generalKey=rPush(rRef(rtdb,`roomPresence/general/${uid}`)).key;state.connectionKey=connectionKey;state.roomPresenceKey=generalKey;const conn=rRef(rtdb,`presence/${uid}/connections/${connectionKey}`),last=rRef(rtdb,`presence/${uid}/lastSeen`),visibility=rRef(rtdb,`presence/${uid}/visibility`),general=rRef(rtdb,`roomPresence/general/${uid}/${generalKey}`);const connected=rRef(rtdb,'.info/connected');let stopped=false;const off=onValue(connected,async snap=>{if(!snap.val()){setConnection(false);return;}if(stopped||!state.user)return;try{await onDisconnect(conn).remove();await onDisconnect(last).set(rServerTimestamp());await onDisconnect(general).remove();await rSet(visibility,state.prefs?.privacy?.onlineVisibility||'everyone');await rSet(conn,{connectedAt:rServerTimestamp()});await rSet(general,true);setConnection(true);}catch(err){console.warn('Presence setup:',err);setConnection(false);}});state.generalPresenceUnsub=onValue(rRef(rtdb,'roomPresence/general'),snap=>{let count=0;const rooms=snap.val()||{};for(const sessions of Object.values(rooms))count+=Object.keys(sessions||{}).length?1:0;state.generalOnlineCount=count;renderActiveHeader();},()=>{});state.presenceCleanup=()=>{stopped=true;off();rRemove(conn).catch(()=>{});rRemove(general).catch(()=>{});};}
+    async function updatePresenceVisibility(){if(!rtdb||!state.user)return;try{await rSet(rRef(rtdb,`presence/${state.user.uid}/visibility`),state.prefs.privacy.onlineVisibility||'everyone');}catch(err){console.warn(err);}}
+    function watchPresence(uid){if(!rtdb||!uid||state.presenceUnsubs.has(uid))return;const off=onValue(rRef(rtdb,`presence/${uid}`),snap=>{state.presence[uid]=snap.val()||null;renderFriendsStrip();renderChatList();if(state.activeChat?.otherUid===uid)renderActiveHeader();},()=>{state.presence[uid]=null;});state.presenceUnsubs.set(uid,off);}
+    function userIsOnline(uid){return !!Object.keys(state.presence[uid]?.connections||{}).length;}
+    function statusFor(uid){const p=state.presence[uid];if(!p)return 'status hidden';if(userIsOnline(uid))return 'online';return relativeLastSeen(p.lastSeen);}
+    function updateRequestBadge(){const n=state.incoming.length;$('#requestBadge').hidden=!n;$('#requestBadge').textContent=n>99?'99+':n;}
+    function updateNotificationBadge(){const n=state.notifications.filter(x=>!x.read).length;$('#notificationBadge').hidden=!n;$('#notificationBadge').textContent=n>99?'99+':n;}
+    const inflightProfiles=new Set();async function fetchProfile(uid){if(!db||!uid)return null;watchPresence(uid);if(state.profileCache.has(uid))return state.profileCache.get(uid);if(inflightProfiles.has(uid))return null;inflightProfiles.add(uid);try{const s=await getDoc(doc(db,'users',uid));if(s.exists()){state.profileCache.set(uid,s.data());buildChatList();if([...state.messages.values()].some(m=>m.senderId===uid))renderMessages();return s.data();}}catch{}finally{inflightProfiles.delete(uid);}return null;}
+    async function fetchPrivateRoom(roomId){if(!roomId)return null;if(state.privateRoomUnsubs.has(roomId))return state.privateRoomCache[roomId]||null;const off=onSnapshot(doc(db,'privateRooms',roomId),snap=>{if(snap.exists())state.privateRoomCache[roomId]={...snap.data()};else delete state.privateRoomCache[roomId];buildChatList();if(state.activeChat?.kind==='private'&&state.activeChat.id===roomId&&snap.exists()){state.activeChat={...state.activeChat,...snap.data(),title:snap.data().name,subtitle:snap.data().description||'Private room'};renderActiveHeader();}},async err=>{console.warn('Private room listener:',err);delete state.privateRoomCache[roomId];buildChatList();if(err?.code==='permission-denied'){try{const member=await getDoc(doc(db,'privateRooms',roomId,'members',state.user.uid));if(!member.exists())await deleteDoc(doc(db,'users',state.user.uid,'roomLinks',roomId));}catch{}}});state.privateRoomUnsubs.set(roomId,off);return state.privateRoomCache[roomId]||null;}
+    async function fetchRandomRoom(roomId){try{const s=await getDoc(doc(db,'randomRooms',roomId));if(s.exists()){state.randomRoom={id:roomId,...s.data()};buildChatList();if(state.activeChat?.kind==='random'&&state.activeChat.id===roomId)renderActiveHeader();}else{state.randomRoom=null;}}catch(err){console.warn(err);}}
+
+    // 09.5 · Chat list, navigation, and profile-aware rendering
+    function chatTime(chat){return chat.lastMessage?.createdAt||chat.updatedAt||chat.createdAt||null;}
+    function buildChatList(){if(!state.user)return;const uid=state.user.uid;const chats=[{key:'general',id:'general',kind:'general',title:'General Room',subtitle:'Everyone on Orbit',lastMessage:state.generalMeta?.lastMessage||null,updatedAt:state.generalMeta?.updatedAt||null,avatarKey:'general'}];
+      if(state.randomRoom?.active!==false&&state.randomRoom)chats.push({key:`random:${state.randomRoom.id}`,id:state.randomRoom.id,kind:'random',title:'Random Room',subtitle:`${state.randomRoom.memberCount||1} members`,lastMessage:state.randomRoom.lastMessage||null,updatedAt:state.randomRoom.updatedAt,avatarKey:state.randomRoom.id});
+      for(const link of state.roomLinks){const id=link.roomId||link.id;const r=state.privateRoomCache[id];if(r&&r.active===false)continue;chats.push({key:`private:${id}`,id,kind:'private',title:r?.name||'Private Room',subtitle:r?.description||`${r?.memberCount||0} members`,lastMessage:r?.lastMessage||null,updatedAt:r?.updatedAt||r?.createdAt,avatarKey:id,role:link.role});}
+      for(const c of state.conversations){const otherUid=(c.participants||[]).find(x=>x!==uid);if(state.blockedIds.has(otherUid))continue;const profile=state.profileCache.get(otherUid)||{};chats.push({key:c.id,id:c.id,kind:'dm',title:profile.fullName||profile.username||'Orbit user',username:profile.username,subtitle:profile.username?`@${profile.username}`:'Private chat',otherUid,avatarKey:otherUid,lastMessage:c.lastMessage||null,updatedAt:c.updatedAt,readAt:c.readAt,clearedForAllAt:c.clearedForAllAt||null,participants:c.participants||[]});if(otherUid)watchPresence(otherUid);}
+      state.chats=chats;renderChatList();renderFriendsStrip();
+    }
+    function isArchived(chat){return chat.kind==='general'?false:!!state.chatSettings[chat.key]?.archived;}
+    function isPinned(chat){return !!state.chatSettings[chat.key]?.pinned;}
+    function chatUnread(chat){if(state.chatSettings[chat.key]?.hidden)return 0;if(state.chatSettings[chat.key]?.forceUnread)return 1;const lm=chat.lastMessage;if(!lm||lm.senderId===state.user?.uid)return 0;let readAt=chat.kind==='dm'?chat.readAt?.[state.user.uid]:state.roomReads[chat.key]?.readAt;return tsMillis(lm.createdAt)>tsMillis(readAt)?1:0;}
+    function previewFor(chat){if(!state.prefs.messagePreview)return chat.kind==='general'?'Public room':chat.kind==='dm'?'Private conversation':'Room conversation';const lm=chat.lastMessage;const clearCut=Math.max(tsMillis(state.chatSettings[chat.key]?.clearedAt),chat.kind==='dm'?tsMillis(chat.clearedForAllAt):0);if(!lm||(clearCut>0&&tsMillis(lm.createdAt)>0&&tsMillis(lm.createdAt)<=clearCut))return clearCut>0?'Chat cleared':(chat.kind==='general'?'Start a conversation':chat.kind==='dm'?'Say hello':'Room messages');const sender=lm.senderId===state.user?.uid?'You: ':'';return sender+(lm.text||'Message').replace(/\s+/g,' ');}
+    function renderChatList(){const box=$('#chatList');if(!box||!state.user)return;const term=state.chatQuery.trim().toLowerCase();let list=state.chats.filter(c=>{if(c.kind!=='general'&&state.chatSettings[c.key]?.hidden)return false;const archived=isArchived(c);if(state.view==='archived'?!archived:archived)return false;if(state.view==='private'&&c.kind!=='dm')return false;if(state.view==='groups'&&!['general','random','private'].includes(c.kind))return false;if(state.view==='private-rooms'&&c.kind!=='private')return false;if(state.view==='random'&&c.kind!=='random')return false;if(state.view==='general'&&c.kind!=='general')return false;if(term&&!`${c.title} ${c.username||''} ${previewFor(c)}`.toLowerCase().includes(term))return false;return true;});list.sort((a,b)=>Number(isPinned(b))-Number(isPinned(a))||tsMillis(chatTime(b))-tsMillis(chatTime(a)));const unread=list.reduce((n,c)=>n+chatUnread(c),0);$('#allUnread').hidden=!unread;$('#allUnread').textContent=unread>99?'99+':unread;
+      $('#listHeading').textContent=({all:'Chats',private:'Private chats',groups:'Groups & rooms','private-rooms':'Private rooms',archived:'Archived chats',random:'Random room',general:'General Room'})[state.view]||'Chats';if(!list.length){const emptyMsg=term?'No chats match your search.':state.view==='archived'?'No archived chats yet.':'Nothing here yet. Find a friend or start with General Room.';const emptyBtn=state.view==='archived'?`<button class="btn secondary small" style="margin-top:13px" data-action="view" data-view="all">Back to all chats</button>`:`<button class="btn secondary small" style="margin-top:13px" data-action="${state.view==='private-rooms'?'create-room':'friends'}">${state.view==='private-rooms'?'Create a room':'Find people'}</button>`;box.innerHTML=`<div class="chat-list-empty">${emptyMsg}<br>${emptyBtn}</div>`;return;}
+      box.innerHTML=list.map(c=>{const active=state.activeChat?.key===c.key;const status=c.kind==='dm'&&userIsOnline(c.otherUid);const unreadCount=chatUnread(c);const preview=previewFor(c);const time=timeLabel(chatTime(c));const color=colorFor(c.avatarKey);const pic=`<span class="avatar" style="background:${color}">${esc(initials(c.title))}${status?'<i class="dot"></i>':''}</span>`;return `<button class="chat-item ${active?'active':''}" data-action="open-chat" data-chat-key="${esc(c.key)}">${pic}<span class="chat-main"><span class="chat-main-top"><strong>${esc(c.title)}</strong><span class="chat-time">${esc(time)}</span></span><span class="chat-main-bottom"><span class="chat-preview ${c.kind==='dm'&&state.typingByUser?.[c.otherUid]?'typing':''}">${esc(preview)}</span><span class="chat-indicators">${isPinned(c)?'<span class="icon chat-pin" data-icon="pin"></span>':''}${state.chatSettings[c.key]?.muted?'<span class="icon" data-icon="bell"></span>':''}${unreadCount?`<span class="unread-badge">${unreadCount>99?'99+':unreadCount}</span>`:''}</span></span></span></button>`;}).join('');paintIcons(box);}
+    function renderFriendsStrip(){const box=$('#onlineFriends');if(!box||!state.user)return;const ids=state.friends.filter(uid=>userIsOnline(uid)).slice(0,12);if(!ids.length){box.innerHTML='<span class="hint" style="font-size:10px;color:var(--muted)">Your online friends appear here</span>';return;}box.innerHTML=ids.map(uid=>{const p=state.profileCache.get(uid)||{};return `<button class="online-friend" data-action="open-dm" data-uid="${esc(uid)}">${avatarHTML(p.fullName||p.username,uid,'small')}<span>${esc((p.fullName||p.username||'Friend').split(' ')[0])}</span></button>`;}).join('');}
+    function closeMobileNav(){$('#sidebar')?.classList.remove('mobile-open');$('#mobileMenuScrim')?.classList.remove('open');}function setView(view){state.view=view;closeMobileNav();$$('.nav-item[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));$$('.filter-chip').forEach(x=>x.classList.toggle('active',x.dataset.view===view));$$('.mobile-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view||(b.dataset.tab==='chats'&&view==='all')));renderChatList();if(window.innerWidth<=680)$('#appShell').classList.remove('chat-open');}
+    function renderActiveHeader(){const c=state.activeChat;if(!c)return;const avatar=$('#headerAvatar');avatar.textContent=initials(c.title);avatar.style.background=colorFor(c.avatarKey||c.id);const status=$('#headerStatus');$('#headerName').textContent=c.title||'Conversation';const membersButton=$('.chat-header [data-action="show-members"]');if(membersButton)membersButton.hidden=c.kind==='dm';let text='';if(c.kind==='dm'){text=c.otherUid?statusFor(c.otherUid):'Private chat';status.classList.toggle('online-text',c.otherUid&&userIsOnline(c.otherUid));}else if(c.kind==='general')text=`Public room · ${state.generalOnlineCount||0} online`;else if(c.kind==='random')text=`${c.memberCount||state.randomRoom?.memberCount||1} members · random chat`;else text=`${c.memberCount||0} members · private room`;status.textContent=text;}
+    function currentChatByKey(key){return state.chats.find(c=>c.key===key);}
+
+    // 09.6 · Opening conversations, message history and read receipts
+    function chatParentRef(chat){if(chat.kind==='dm')return doc(db,'conversations',chat.id);if(chat.kind==='general')return doc(db,'rooms','general');if(chat.kind==='random')return doc(db,'randomRooms',chat.id);return doc(db,'privateRooms',chat.id);}
+    function chatMessageCollection(chat){if(chat.kind==='dm')return collection(db,'conversations',chat.id,'messages');if(chat.kind==='general')return collection(db,'rooms','general','messages');if(chat.kind==='random')return collection(db,'randomRooms',chat.id,'messages');return collection(db,'privateRooms',chat.id,'messages');}
+    function chatTypingCollection(chat){if(chat.kind==='dm')return collection(db,'conversations',chat.id,'typing');if(chat.kind==='random')return collection(db,'randomRooms',chat.id,'typing');return collection(db,'privateRooms',chat.id,'typing');}
+    function chatPinCollection(chat){if(chat.kind==='dm')return collection(db,'conversations',chat.id,'pins');if(chat.kind==='general')return collection(db,'rooms','general','pins');if(chat.kind==='random')return collection(db,'randomRooms',chat.id,'pins');return collection(db,'privateRooms',chat.id,'pins');}
+    async function ensureDM(otherUid){if(!otherUid||otherUid===state.user.uid)throw new Error('You cannot message yourself.');const friendship=state.friendships.find(f=>f.participants?.includes(otherUid));if(!friendship)throw new Error('Only accepted friends can start a private chat.');const id=friendshipId(state.user.uid,otherUid);const ref=doc(db,'conversations',id);await runTransaction(db,async tx=>{const s=await tx.get(ref);if(!s.exists())tx.set(ref,{type:'dm',participants:[state.user.uid,otherUid].sort(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:null,readAt:{}});});return id;}
+    async function openDM(otherUid){try{const id=await ensureDM(otherUid);let c=state.chats.find(x=>x.id===id);if(!c){const p=state.profileCache.get(otherUid)||await fetchProfile(otherUid)||{};c={key:id,id,kind:'dm',title:p.fullName||p.username||'Orbit user',username:p.username,otherUid,avatarKey:otherUid,participants:[state.user.uid,otherUid]};}await openChat(c);}catch(err){toast(err.message||'Could not open chat.', 'error');}}
+    async function openChat(chat){if(!chat||!db)return;if(state.activeChat)await clearTyping();stopChatWatchers();state.activeChat={...chat};state.messages=new Map();state.latestDocs=[];state.olderCursor=null;state.hiddenMessageIds=new Set();state.pins=new Set();state.replyTo=null;state.editingMessageId=null;$('#replyPreview').hidden=true;$('#messageInput').value='';$('#charCounter').textContent='0 / 4000';$('#emojiPopover').classList.add('hidden');$('#emptyState').classList.add('hidden');$('#activeChat').classList.remove('hidden');$('#appShell').classList.add('chat-open');renderActiveHeader();renderChatList();
+      if(chat.kind==='dm'&&chat.otherUid)watchPresence(chat.otherUid);if(chat.kind==='random'){const memberRef=doc(db,'randomRooms',chat.id,'members',state.user.uid);randomHeartbeat=setInterval(()=>updateDoc(memberRef,{lastActive:serverTimestamp()}).catch(()=>{}),45_000);}
+      const metaRef=chatParentRef(chat);activeMetaUnsub=onSnapshot(metaRef,snap=>{if(!state.activeChat||state.activeChat.key!==chat.key)return;if(snap.exists()){const prevClear=tsMillis(state.activeChat.clearedForAllAt);state.activeChat={...state.activeChat,...snap.data()};if(tsMillis(state.activeChat.clearedForAllAt)!==prevClear)renderMessages();}renderActiveHeader();renderChatList();},err=>handleListenError(err));
+      const messagesQuery=query(chatMessageCollection(chat),orderBy('createdAt','desc'),limit(50));activeMessageUnsub=onSnapshot(messagesQuery,{includeMetadataChanges:true},snap=>{const wasNear=nearBottom();state.latestDocs=snap.docs;state.olderCursor=snap.docs.length?snap.docs[snap.docs.length-1]:null;for(const ch of snap.docChanges()){if(ch.type==='removed')state.messages.delete(ch.doc.id);}const missingSenders=new Set();for(const d of snap.docs){const data=d.data();state.messages.set(d.id,{id:d.id,...data,pending:d.metadata.hasPendingWrites});if(data.senderId&&data.senderId!==state.user?.uid&&!state.profileCache.has(data.senderId))missingSenders.add(data.senderId);}missingSenders.forEach(uid=>fetchProfile(uid));renderMessages({scroll:wasNear||state.messages.size<=snap.docs.length});if(state.activeChat?.key===chat.key)markChatRead();},err=>{handleListenError(err);$('#messageList').innerHTML='<div class="empty-inline">Messages could not be loaded. Check membership and Firestore rules.<br><button class="btn secondary small" data-action="retry-chat" style="margin-top:10px">Retry</button></div>';});
+      const hiddenQuery=query(collection(db,'users',state.user.uid,'hiddenMessages'),where('conversationKey','==',chat.key),limit(300));activeHiddenUnsub=onSnapshot(hiddenQuery,snap=>{state.hiddenMessageIds=new Set(snap.docs.map(d=>d.data().messageId));renderMessages();},()=>{});
+      activePinsUnsub=onSnapshot(chatPinCollection(chat),snap=>{state.pins=new Set(snap.docs.map(d=>d.id));renderMessages();},()=>{});
+      if(chat.kind==='general')subscribeGeneralTyping();else subscribeFirestoreTyping(chat);
+      $('#messageInput').focus({preventScroll:true});setTimeout(()=>$('#messagesScroll').scrollTop=$('#messagesScroll').scrollHeight,120);
+    }
+    function nearBottom(){const box=$('#messagesScroll');return box.scrollHeight-box.scrollTop-box.clientHeight<170;}
+    function renderMessages(opts={}){const container=$('#messageList');if(!container||!state.activeChat)return;const previousBottom=nearBottom();const c=state.activeChat;const clearCut=Math.max(tsMillis(state.chatSettings[c.key]?.clearedAt),c.kind==='dm'?tsMillis(c.clearedForAllAt):0);const msgs=[...state.messages.values()].filter(m=>{if(state.hiddenMessageIds.has(m.id)||state.blockedIds.has(m.senderId))return false;const mt=tsMillis(m.createdAt);if(clearCut>0&&mt>0&&mt<=clearCut)return false;return true;}).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));$('#olderWrap').hidden=!state.olderCursor||state.latestDocs.length<50;let html='',lastDate='',unreadAdded=false;let prevSender='';const readAt=c.kind==='dm'?c.readAt?.[state.user.uid]:state.roomReads[c.key]?.readAt;for(const m of msgs){const d=toDate(m.createdAt);const dateKey=d?d.toDateString():'pending';if(dateKey!==lastDate){html+=`<div class="message-day"><span>${d?fmtDate(d):'Today'}</span></div>`;lastDate=dateKey;prevSender='';}if(!unreadAdded&&m.senderId!==state.user.uid&&tsMillis(m.createdAt)>tsMillis(readAt)){html+='<div class="unread-divider"><span>Unread messages</span></div>';unreadAdded=true;}const own=m.senderId===state.user.uid;const profile=state.profileCache.get(m.senderId)||{};if(!own&&m.senderId&&!state.profileCache.has(m.senderId))fetchProfile(m.senderId);const name=own?'You':profile.fullName||profile.username||m.senderName||m.senderUsername||'Orbit user';const senderHandle=profile.username||m.senderUsername||'';const grouped=prevSender===m.senderId;prevSender=m.senderId;const reactionSummary=Object.entries(m.reactions||{}).reduce((acc,[uid,emoji])=>{if(emoji){acc[emoji]=(acc[emoji]||0)+1;if(uid===state.user.uid)acc.mine=emoji;}return acc;},{});const reactionHtml=Object.entries(reactionSummary).filter(([k])=>k!=='mine').map(([emoji,count])=>`<button class="reaction-chip ${reactionSummary.mine===emoji?'mine':''}" data-action="toggle-reaction" data-message-id="${esc(m.id)}" data-emoji="${esc(emoji)}">${esc(emoji)} ${count}</button>`).join('');const seen=own&&c.kind==='dm'&&!!m.createdAt&&tsMillis(c.readAt?.[c.otherUid])>=tsMillis(m.createdAt);const receipt=own?(m.pending?'<span title="Sending">◷</span>':seen?'<span class="receipt" title="Seen">✓✓</span>':'<span title="Sent">✓</span>'):'';const pinned=state.pins.has(m.id);const reply=m.replyTo?`<div class="reply-quote"><strong>${esc(m.replyTo.senderName||'Reply')}</strong>${esc((m.replyTo.text||'').slice(0,140))}</div>`:'';const forward=m.forwardedFrom?`<div class="forwarded-label">↪ Forwarded from ${esc(m.forwardedFrom.name||'Orbit user')}</div>`:'';html+=`<div class="message-row ${own?'own':''} ${!grouped?'group-start':''} ${state.openMessageMenu===m.id?'menu-open':''}" data-message-row="${esc(m.id)}">${!own?`<div class="message-avatar-slot">${!grouped?avatarHTML(name,m.senderId,'tiny'):''}</div>`:''}<div class="message-stack">${!own&&!grouped&&(c.kind==='general'||c.kind==='random'||c.kind==='private')?`<div class="sender-name">${esc(name)}${senderHandle?` <span style="font-weight:400;color:var(--muted)">@${esc(senderHandle)}</span>`:""}</div>`:''}${pinned?'<div class="pinned-label">● Pinned message</div>':''}<div class="message-bubble-wrap"><div class="message-bubble" id="msg-${esc(m.id)}" data-bubble-id="${esc(m.id)}">${forward}${reply}<span>${esc(m.text||'')}</span><div class="message-meta">${m.editedAt?'<span class="message-edited">edited</span>':''}<span>${esc(timeLabel(m.createdAt)||'Sending…')}</span>${receipt}</div></div><div class="msg-hover-actions"><button class="icon-btn" data-action="reply-message" data-message-id="${esc(m.id)}" title="Reply"><span class="icon" data-icon="reply"></span></button><button class="icon-btn" data-action="quick-reaction" data-message-id="${esc(m.id)}" title="React"><span style="font-size:13px">👍</span></button><button class="icon-btn" data-action="message-menu" data-message-id="${esc(m.id)}" title="Options"><span class="icon" data-icon="more"></span></button></div></div>${reactionHtml?`<div class="reaction-list">${reactionHtml}</div>`:''}</div>${own?'':''}</div>`;}
+      if(!html)html='<div class="empty-inline">No messages yet. Start the conversation with a hello.</div>';container.innerHTML=html;paintIcons(container);if(opts.scroll||previousBottom){requestAnimationFrame(()=>$('#messagesScroll').scrollTop=$('#messagesScroll').scrollHeight);}else if($('#messagesScroll').scrollHeight-$('#messagesScroll').scrollTop-$('#messagesScroll').clientHeight>220){$('#scrollBottom').hidden=false;}else{$('#scrollBottom').hidden=true;}}
+    function messageMenuHTML(m,own,pinned){return `<div class="popup-menu" style="right:0;top:0" data-menu="message"><button data-action="reply-message" data-message-id="${esc(m.id)}"><span class="icon" data-icon="reply"></span>Reply</button><button data-action="quick-reaction" data-message-id="${esc(m.id)}"><span class="icon" data-icon="smile"></span>React 👍</button><button data-action="copy-message" data-message-id="${esc(m.id)}"><span class="icon" data-icon="copy"></span>Copy text</button><button data-action="forward-message" data-message-id="${esc(m.id)}"><span class="icon" data-icon="forward"></span>Forward</button><button data-action="pin-message" data-message-id="${esc(m.id)}"><span class="icon" data-icon="pin"></span>${pinned?'Unpin':'Pin'} message</button>${own?`<button data-action="edit-message" data-message-id="${esc(m.id)}"><span class="icon" data-icon="edit"></span>Edit</button><button class="danger" data-action="delete-message" data-message-id="${esc(m.id)}"><span class="icon" data-icon="trash"></span>Delete for everyone</button>`:''}<button data-action="hide-message" data-message-id="${esc(m.id)}"><span class="icon" data-icon="eyeOff"></span>Delete for me</button></div>`;}
+    async function loadOlderMessages(){const c=state.activeChat,cursor=state.olderCursor;if(!c||!cursor)return;const oldHeight=$('#messagesScroll').scrollHeight;try{const snap=await getDocs(query(chatMessageCollection(c),orderBy('createdAt','desc'),startAfter(cursor),limit(50)));if(!snap.docs.length){state.olderCursor=null;$('#olderWrap').hidden=true;return;}const missingOlder=new Set();for(const d of snap.docs){const data=d.data();state.messages.set(d.id,{id:d.id,...data,pending:d.metadata.hasPendingWrites});if(data.senderId&&data.senderId!==state.user?.uid&&!state.profileCache.has(data.senderId))missingOlder.add(data.senderId);}missingOlder.forEach(uid=>fetchProfile(uid));state.olderCursor=snap.docs[snap.docs.length-1];renderMessages();requestAnimationFrame(()=>$('#messagesScroll').scrollTop=$('#messagesScroll').scrollHeight-oldHeight+$('#messagesScroll').clientHeight);}catch(err){toast('Could not load older messages.','error');}}
+    let readDebounce=null;function markChatRead(){if(!state.activeChat||!state.user||document.hidden)return;clearTimeout(readDebounce);readDebounce=setTimeout(async()=>{const c=state.activeChat;if(!c)return;try{if(c.kind==='dm'){await updateDoc(doc(db,'conversations',c.id),{[`readAt.${state.user.uid}`]:serverTimestamp()});}else{await setDoc(doc(db,'users',state.user.uid,'roomReads',c.key),{conversationKey:c.key,readAt:serverTimestamp()},{merge:true});}await setDoc(doc(db,'users',state.user.uid,'chatSettings',c.key),{forceUnread:false,updatedAt:serverTimestamp()},{merge:true});state.chatSettings[c.key]={...(state.chatSettings[c.key]||{}),forceUnread:false};}catch(err){if(err.code!=='permission-denied')console.warn(err);}},250);}
+    function subscribeFirestoreTyping(chat){try{activeTypingUnsub=onSnapshot(chatTypingCollection(chat),snap=>{const names=[];for(const d of snap.docs){const x=d.data();if(d.id!==state.user.uid&&Date.now()-tsMillis(x.updatedAt)<7000)names.push(x.name||'Someone');}state.currentTyping=names;renderTyping();},()=>{});}catch{}}
+    function subscribeGeneralTyping(){try{activeTypingUnsub=onValue(rRef(rtdb,'typing/general'),snap=>{const all=snap.val()||{};state.currentTyping=Object.entries(all).filter(([uid,x])=>uid!==state.user.uid&&Date.now()-(x.at||0)<7000).map(([,x])=>x.name||'Someone');renderTyping();},()=>{});}catch{}}
+    function renderTyping(){const box=$('#typingIndicator');if(!box)return;const names=state.currentTyping||[];if(!names.length){box.innerHTML='';return;}const label=names.length===1?`${esc(names[0])} is typing`:names.length===2?`${esc(names[0])} and ${esc(names[1])} are typing`:`${names.length} people are typing`;box.innerHTML=`${label}<span class="typing-dots"><i></i><i></i><i></i></span>`;}
+    function setReply(message){const m=state.messages.get(message);if(!m)return;const p=state.profileCache.get(m.senderId)||{};state.replyTo={id:m.id,text:m.text,senderId:m.senderId,senderName:m.senderId===state.user.uid?'You':p.fullName||p.username||'Orbit user'};state.editingMessageId=null;renderReplyPreview();$('#messageInput').focus();}
+    function renderReplyPreview(){const box=$('#replyPreview');if(state.replyTo){box.hidden=false;box.innerHTML=`<span class="reply-line"></span><span class="reply-copy"><strong>${state.editingMessageId?'Editing message':`Reply to ${esc(state.replyTo.senderName)}`}</strong><span>${esc(state.replyTo.text||'')}</span></span><button class="icon-btn sm" data-action="clear-reply"><span class="icon" data-icon="close"></span></button>`;paintIcons(box);}else{box.hidden=true;box.innerHTML='';}}
+
+    // 09.7 · Sending, editing, reactions, pins, forwarding and chat preferences
+    function messageRef(messageId,chat=state.activeChat){return doc(chatMessageCollection(chat),messageId);}
+    function messagePayload(text,extra={}){return {senderId:state.user.uid,senderName:state.profile?.fullName||state.profile?.username||'',senderUsername:state.profile?.username||'',text,createdAt:serverTimestamp(),editedAt:null,reactions:{},...(state.replyTo&&!state.editingMessageId?{replyTo:state.replyTo}:{}),...extra};}
+    async function sendMessage(){const chat=state.activeChat;if(!chat)return;const input=$('#messageInput');const text=input.value.trim();if(!text)return;if(text.length>4000){toast('Messages are limited to 4,000 characters.','error');return;}try{if(state.editingMessageId){await updateDoc(messageRef(state.editingMessageId),{text,editedAt:serverTimestamp()});state.editingMessageId=null;state.replyTo=null;renderReplyPreview();input.value='';resizeComposer();return;}const messageDoc=doc(chatMessageCollection(chat));const batch=writeBatch(db);const payload=messagePayload(text);batch.set(messageDoc,payload);const preview={id:messageDoc.id,text:text.slice(0,220),senderId:state.user.uid,createdAt:serverTimestamp()};const parent=chatParentRef(chat);if(chat.kind==='dm'){batch.update(parent,{lastMessage:preview,updatedAt:serverTimestamp()});const recipient=chat.otherUid;const notifRef=doc(collection(db,'notifications',recipient,'items'));batch.set(notifRef,{type:'message',actorUid:state.user.uid,conversationId:chat.id,messageId:messageDoc.id,text:`${state.profile.fullName||state.profile.username} sent you a message.`,createdAt:serverTimestamp(),read:false});}else{batch.set(parent,{lastMessage:preview,updatedAt:serverTimestamp()},{merge:true});}await batch.commit();state.replyTo=null;state.editingMessageId=null;renderReplyPreview();input.value='';resizeComposer();$('#charCounter').textContent='0 / 4000';$('#scrollBottom').hidden=true;clearTyping();input.focus({preventScroll:true});}catch(err){console.error(err);toast(err.code==='permission-denied'?'You cannot send here. Check friendship, membership, blocks, and Firestore rules.':'Message failed to send. Check your connection and try again.','error');}}
+    async function editMessage(id){const m=state.messages.get(id);if(!m||m.senderId!==state.user.uid)return;state.editingMessageId=id;state.replyTo={id:m.id,text:m.text,senderName:'Your message'};renderReplyPreview();$('#messageInput').value=m.text;resizeComposer();$('#messageInput').focus();state.openMessageMenu=null;renderMessages();}
+    async function clearChatForMe(){const c=state.activeChat;if(!c)return;await saveChatSetting(c.key,{clearedAt:Date.now(),forceUnread:false});closeModal();renderMessages();buildChatList();toast('Chat cleared for you.');}
+    async function clearChatForBoth(){const c=state.activeChat;if(!c||c.kind!=='dm')return;const now=Date.now();try{await updateDoc(doc(db,'conversations',c.id),{clearedForAllAt:now,lastMessage:null,updatedAt:serverTimestamp()});await saveChatSetting(c.key,{clearedAt:now,forceUnread:false});state.activeChat={...state.activeChat,clearedForAllAt:now,lastMessage:null};const snap=await getDocs(query(chatMessageCollection(c),limit(200)));const ownDocs=snap.docs.filter(d=>d.data().senderId===state.user.uid);if(ownDocs.length){const batch=writeBatch(db);ownDocs.forEach(d=>batch.delete(d.ref));await batch.commit().catch(()=>{});}closeModal();renderMessages();buildChatList();toast('Chat cleared for both sides.');}catch(err){toast(err?.message||'Could not clear chat for both sides.','error');}}
+    async function deleteMessage(id){const m=state.messages.get(id);if(!m||m.senderId!==state.user.uid)return;openConfirm('Delete message?','This removes the message for everyone in this conversation.',async()=>{await deleteDoc(messageRef(id));state.messages.delete(id);renderMessages();toast('Message deleted.');});}
+    async function hideMessage(id){const c=state.activeChat;const key=`${c.key}_${id}`;await setDoc(doc(db,'users',state.user.uid,'hiddenMessages',key),{conversationKey:c.key,messageId:id,createdAt:serverTimestamp()});toast('Message hidden for you.');}
+    async function toggleReaction(id,emoji='👍'){const m=state.messages.get(id);if(!m)return;const uid=state.user.uid,prev=m.reactions?.[uid],removing=prev===emoji,field=`reactions.${uid}`;const nextReactions={...(m.reactions||{})};if(removing)delete nextReactions[uid];else nextReactions[uid]=emoji;m.reactions=nextReactions;renderMessages();try{await updateDoc(messageRef(id),{[field]:removing?deleteField():emoji});}catch(err){if(prev)m.reactions[uid]=prev;else delete m.reactions[uid];renderMessages();toast('Could not update reaction.','error');}}
+    async function togglePin(id){const c=state.activeChat;const ref=doc(chatPinCollection(c),id);try{if(state.pins.has(id)){await deleteDoc(ref);toast('Message unpinned.');}else{await setDoc(ref,{messageId:id,byUid:state.user.uid,pinnedAt:serverTimestamp()});toast('Message pinned.');}}catch(err){toast('Could not update pinned messages.','error');}}
+    async function copyMessage(id){const m=state.messages.get(id);if(!m)return;try{await navigator.clipboard.writeText(m.text);toast('Message copied.');}catch{toast('Clipboard access is not available in this browser.','error');}}
+    function clearReply(){state.replyTo=null;state.editingMessageId=null;$('#messageInput').value='';renderReplyPreview();resizeComposer();}
+    async function forwardMessage(id,targetKey,uid){const m=state.messages.get(id);let target=currentChatByKey(targetKey);if(!target&&uid){const dmId=await ensureDM(uid),p=state.profileCache.get(uid)||{};target={key:dmId,id:dmId,kind:'dm',title:p.fullName||p.username||'Orbit user',otherUid:uid,participants:[state.user.uid,uid]};}if(!m||!target)return;try{const ref=doc(chatMessageCollection(target));const batch=writeBatch(db);const newRef=doc(chatMessageCollection(target));const text=m.text;batch.set(newRef,messagePayload(text,{forwardedFrom:{name:state.profile.fullName||state.profile.username,senderId:m.senderId}}));const preview={id:newRef.id,text:text.slice(0,220),senderId:state.user.uid,createdAt:serverTimestamp()};if(target.kind==='dm'){batch.update(chatParentRef(target),{lastMessage:preview,updatedAt:serverTimestamp()});const other=target.otherUid;if(other)batch.set(doc(collection(db,'notifications',other,'items')),{type:'message',actorUid:state.user.uid,conversationId:target.id,messageId:newRef.id,text:`${state.profile.fullName||state.profile.username} forwarded a message.`,createdAt:serverTimestamp(),read:false});}else batch.set(chatParentRef(target),{lastMessage:preview,updatedAt:serverTimestamp()},{merge:true});await batch.commit();closeModal();toast('Message forwarded.');}catch(err){toast('Could not forward message here.','error');}}
+    async function saveChatSetting(key,patch){const ref=doc(db,'users',state.user.uid,'chatSettings',key);try{await setDoc(ref,{...patch,updatedAt:serverTimestamp()},{merge:true});state.chatSettings[key]={...(state.chatSettings[key]||{}),...patch};buildChatList();}catch(err){toast('Could not save chat setting.','error');}}
+    async function pinChat(chat){await saveChatSetting(chat.key,{pinned:!isPinned(chat)});toast(isPinned(chat)?'Chat pinned.':'Chat unpinned.');}
+    function resizeComposer(){const t=$('#messageInput');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,130)+'px';$('#charCounter').textContent=`${t.value.length} / 4000`;$('#charCounter').classList.toggle('limit',t.value.length>3800);}
+    function typeIntoChat(){const chat=state.activeChat;if(!chat||!state.user)return;if(state.typingTimeout)clearTimeout(state.typingTimeout);if(state.typingWriteTimeout)clearTimeout(state.typingWriteTimeout);state.typingWriteTimeout=setTimeout(async()=>{try{if(chat.kind==='general'){const ref=rRef(rtdb,`typing/general/${state.user.uid}`);await onDisconnect(ref).remove();await rSet(ref,{name:state.profile.fullName||state.profile.username,at:Date.now()});}else await setDoc(doc(chatTypingCollection(chat),state.user.uid),{uid:state.user.uid,name:state.profile.fullName||state.profile.username,updatedAt:serverTimestamp()});}catch(err){console.warn('Typing status:',err);}},250);state.typingTimeout=setTimeout(clearTyping,1400);}
+    async function clearTyping(){if(state.typingTimeout)clearTimeout(state.typingTimeout);if(state.typingWriteTimeout)clearTimeout(state.typingWriteTimeout);state.typingTimeout=null;state.typingWriteTimeout=null;const chat=state.activeChat;if(!chat||!state.user)return;try{if(chat.kind==='general')await rRemove(rRef(rtdb,`typing/general/${state.user.uid}`));else await deleteDoc(doc(chatTypingCollection(chat),state.user.uid));}catch{}}
+
+    // 09.8 · Friend discovery, requests, blocking and private conversations
+    async function searchUsers(term){const seq=++state.userSearchSeq;const qv=term.trim().replace(/^@/,'').toLowerCase();if(!qv){state.usersFound=[];renderFriendsContent();return;}if(!/^[a-z0-9_]{1,20}$/.test(qv)){state.usersFound=[];renderFriendsContent();return;}try{const snap=await getDocs(query(collection(db,'users'),orderBy('username'),startAt(qv),endAt(qv+'\uf8ff'),limit(12)));if(seq!==state.userSearchSeq)return;state.usersFound=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(x=>x.uid!==state.user.uid);state.usersFound.forEach(x=>{state.profileCache.set(x.uid,x);watchPresence(x.uid);});const hadFocus=document.activeElement?.id==='userSearchInput';const caret=hadFocus?$('#userSearchInput').selectionStart:null;renderFriendsContent();if(hadFocus){const input=$('#userSearchInput');input?.focus();if(caret!==null)input?.setSelectionRange(caret,caret);}}catch(err){console.error(err);toast('User search failed. Check Firestore indexes and rules.','error');}}
+    async function sendFriendRequest(targetUid){if(!targetUid||targetUid===state.user.uid)return;const id=friendReqId(state.user.uid,targetUid),requestRef=doc(db,'friendRequests',id),friendRef=doc(db,'friendships',friendshipId(state.user.uid,targetUid));try{await runTransaction(db,async tx=>{const [requestSnap,friendSnap]=await Promise.all([tx.get(requestRef),tx.get(friendRef)]);if(friendSnap.exists())throw new Error('You are already friends.');if(requestSnap.exists()&&requestSnap.data().status==='pending')throw new Error('A request is already pending.');if(requestSnap.exists()){if(!['rejected','accepted'].includes(requestSnap.data().status))throw new Error('A request is already pending.');tx.update(requestRef,{status:'pending',updatedAt:serverTimestamp()});}else{const record={fromUid:state.user.uid,toUid:targetUid,status:'pending',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};tx.set(requestRef,record);}const notif=doc(collection(db,'notifications',targetUid,'items'));tx.set(notif,{type:'friend_request',actorUid:state.user.uid,requestId:id,text:`${state.profile.fullName||state.profile.username} sent you a friend request.`,createdAt:serverTimestamp(),read:false});});state.outgoing=[...state.outgoing.filter(r=>r.toUid!==targetUid),{id,fromUid:state.user.uid,toUid:targetUid,status:'pending'}];toast('Friend request sent.');if(state.modal?.type==='friends')renderFriendsContent();else if(state.modal?.type==='profile')renderModal();}catch(err){toast(err.message||'Could not send friend request.','error');}}
+    async function respondFriendRequest(requestId,accept){const ref=doc(db,'friendRequests',requestId);try{await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists()||snap.data().toUid!==state.user.uid||snap.data().status!=='pending')throw new Error('This request is no longer available.');const req=snap.data();tx.update(ref,{status:accept?'accepted':'rejected',updatedAt:serverTimestamp()});if(accept){const pair=friendshipId(req.fromUid,req.toUid);tx.set(doc(db,'friendships',pair),{participants:[req.fromUid,req.toUid].sort(),createdAt:serverTimestamp()});const notif=doc(collection(db,'notifications',req.fromUid,'items'));tx.set(notif,{type:'friend_accepted',actorUid:state.user.uid,requestId,text:`${state.profile.fullName||state.profile.username} accepted your friend request.`,createdAt:serverTimestamp(),read:false});}});toast(accept?'Friend request accepted.':'Request declined.');}catch(err){toast(err.message||'Could not update request.','error');}}
+    async function cancelRequest(id){try{await deleteDoc(doc(db,'friendRequests',id));toast('Request cancelled.');}catch(err){toast('Could not cancel request.','error');}}
+    async function removeFriend(otherUid){const ref=doc(db,'friendships',friendshipId(state.user.uid,otherUid));openConfirm('Remove friend?','You will need to accept a new friend request before messaging again.',async()=>{if(!state.friendships.some(f=>f.participants?.includes(otherUid)))throw new Error('This friendship is no longer active.');await deleteDoc(ref);if(state.activeChat?.otherUid===otherUid)backToChats();toast('Friend removed.');});}
+    function blockRef(uid,other){return doc(db,'blocks',uid,'users',other);}
+    async function blockUser(otherUid){if(state.blockedIds.has(otherUid)){toast('This user is already blocked.');return;}openConfirm('Block this user?','They will no longer be able to send you friend requests or private messages. Public-room messages may still be visible to other members.',async()=>{const batch=writeBatch(db);batch.set(blockRef(state.user.uid,otherUid),{uid:otherUid,createdAt:serverTimestamp()});if(state.friendships.some(f=>f.participants?.includes(otherUid)))batch.delete(doc(db,'friendships',friendshipId(state.user.uid,otherUid)));[...state.incoming,...state.outgoing].filter(r=>r.fromUid===otherUid||r.toUid===otherUid).forEach(r=>batch.delete(doc(db,'friendRequests',r.id)));await batch.commit();state.blockedIds.add(otherUid);if(state.activeChat?.otherUid===otherUid)backToChats();toast('User blocked.');closeModal();});}
+    async function unblockUser(otherUid){try{await deleteDoc(blockRef(state.user.uid,otherUid));toast('User unblocked.');if(state.modal?.type==='settings')loadBlockedUsers();}catch(err){toast('Could not unblock user.','error');}}
+    async function openFriendProfile(uid){const p=state.profileCache.get(uid)||await fetchProfile(uid);if(!p){toast('Profile could not be loaded.','error');return;}state.modal={type:'profile',uid,profile:p};renderModal();}
+    async function openMyProfile(){if(!state.user)return;state.modal={type:'profile',uid:state.user.uid,profile:state.profile,self:true};renderModal();}
+
+    // 09.9 · Public, random, and private rooms
+    function randomCode(length=12){const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const bytes=new Uint8Array(length);crypto.getRandomValues(bytes);return [...bytes].map(b=>alphabet[b%alphabet.length]).join('');}
+    async function pruneStaleRandomMembers(roomId){try{const snap=await getDocs(query(collection(db,'randomRooms',roomId,'members'),orderBy('lastActive'),limit(8)));for(const d of snap.docs){if(d.id===state.user.uid||Date.now()-tsMillis(d.data().lastActive)<120_000)continue;const memberRef=doc(db,'randomRooms',roomId,'members',d.id),roomRef=doc(db,'randomRooms',roomId);await runTransaction(db,async tx=>{const [member,room]=await Promise.all([tx.get(memberRef),tx.get(roomRef)]);if(!member.exists()||!room.exists()||Date.now()-tsMillis(member.data().lastActive)<120_000)return;tx.delete(memberRef);tx.update(roomRef,{memberCount:increment(-1),lastMemberRemoved:d.id,removedAt:serverTimestamp()});});}}catch(err){console.warn('Random room stale-member cleanup:',err);}}
+    async function joinRandomRoom(){if(!state.user)return;toast('Finding an open room…');try{const mapRef=doc(db,'randomMemberships',state.user.uid);const mapSnap=await getDoc(mapRef);if(mapSnap.exists()){const roomId=mapSnap.data().roomId;const member=await getDoc(doc(db,'randomRooms',roomId,'members',state.user.uid));if(member.exists()){await fetchRandomRoom(roomId);let room=state.randomRoom||{id:roomId};await openChat({key:`random:${roomId}`,id:roomId,kind:'random',title:'Random Room',subtitle:'Temporary chat',avatarKey:roomId,memberCount:room.memberCount});return;}await deleteDoc(mapRef).catch(()=>{});}
+        const candidates=await getDocs(query(collection(db,'randomRooms'),where('active','==',true),where('memberCount','<',8),orderBy('memberCount'),orderBy('createdAt'),limit(12)));for(const candidate of candidates.docs){const roomId=candidate.id;await pruneStaleRandomMembers(roomId);try{await runTransaction(db,async tx=>{const [roomSnap,map]=await Promise.all([tx.get(doc(db,'randomRooms',roomId)),tx.get(mapRef)]);if(map.exists())throw new Error('Already assigned');if(!roomSnap.exists()||roomSnap.data().active!==true||roomSnap.data().memberCount>=8)throw new Error('Room full');tx.set(doc(db,'randomRooms',roomId,'members',state.user.uid),{uid:state.user.uid,role:'member',joinedAt:serverTimestamp(),lastActive:serverTimestamp()});tx.set(mapRef,{roomId,joinedAt:serverTimestamp()});tx.update(doc(db,'randomRooms',roomId),{memberCount:increment(1)});});await fetchRandomRoom(roomId);await openChat({key:`random:${roomId}`,id:roomId,kind:'random',title:'Random Room',subtitle:'Temporary chat',avatarKey:roomId,memberCount:state.randomRoom?.memberCount||2});return;}catch(err){if(err.message==='Already assigned')throw err;}}
+        const roomRef=doc(collection(db,'randomRooms'));const roomId=roomRef.id;await runTransaction(db,async tx=>{const [map,room]=await Promise.all([tx.get(mapRef),tx.get(roomRef)]);if(map.exists())throw new Error('Already assigned');if(room.exists())throw new Error('Retry room creation');tx.set(roomRef,{active:true,createdBy:state.user.uid,memberCount:1,capacity:8,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:null});tx.set(doc(db,'randomRooms',roomId,'members',state.user.uid),{uid:state.user.uid,role:'member',joinedAt:serverTimestamp(),lastActive:serverTimestamp()});tx.set(mapRef,{roomId,joinedAt:serverTimestamp()});});state.randomRoom={id:roomId,active:true,memberCount:1};await openChat({key:`random:${roomId}`,id:roomId,kind:'random',title:'Random Room',subtitle:'Temporary chat',avatarKey:roomId,memberCount:1});toast('You joined a new random room.');
+      }catch(err){console.error(err);toast(err.code==='failed-precondition'?'Random-room index is missing. See firestore.indexes.json.':err.message||'Could not join a random room.','error');}}
+    async function leaveRandomRoom(){const c=state.activeChat;if(!c||c.kind!=='random')return;openConfirm('Leave Random Room?','You can join another room at any time.',async()=>{await clearTyping();const memberRef=doc(db,'randomRooms',c.id,'members',state.user.uid),mapRef=doc(db,'randomMemberships',state.user.uid),roomRef=doc(db,'randomRooms',c.id);await runTransaction(db,async tx=>{const member=await tx.get(memberRef);if(!member.exists())return;tx.delete(memberRef);tx.delete(mapRef);tx.update(roomRef,{memberCount:increment(-1),lastMemberRemoved:state.user.uid,removedAt:serverTimestamp()});});toast('You left the room.');backToChats();});}
+    async function createPrivateRoom(name,description){name=String(name||'').trim();description=String(description||'').trim();if(name.length<3||name.length>50)throw new Error('Room name must be 3–50 characters.');if(description.length>240)throw new Error('Description must be 240 characters or fewer.');const roomRef=doc(collection(db,'privateRooms')),roomId=roomRef.id,code=randomCode(),inviteRef=doc(db,'roomInvites',code),memberRef=doc(db,'privateRooms',roomId,'members',state.user.uid),linkRef=doc(db,'users',state.user.uid,'roomLinks',roomId);const roomData={ownerUid:state.user.uid,name,description,active:true,memberCount:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),lastMessage:null};const memberData={uid:state.user.uid,role:'owner',joinedAt:serverTimestamp(),lastActive:serverTimestamp()};const inviteData={roomId,createdBy:state.user.uid,active:true,createdAt:serverTimestamp()};const linkData={roomId,role:'owner',joinedAt:serverTimestamp(),inviteCode:code};try{const b=writeBatch(db);b.set(roomRef,roomData);b.set(memberRef,memberData);b.set(inviteRef,inviteData);b.set(linkRef,linkData);await b.commit();}catch(batchErr){await setDoc(roomRef,roomData);await setDoc(memberRef,memberData);await Promise.all([setDoc(inviteRef,inviteData),setDoc(linkRef,linkData)]);}state.privateRoomCache[roomId]={ownerUid:state.user.uid,name,description,active:true,memberCount:1};closeModal();await openChat({key:`private:${roomId}`,id:roomId,kind:'private',title:name,subtitle:description||'Private room',avatarKey:roomId,memberCount:1,role:'owner'});showInviteCode(code);}
+    async function joinPrivateRoom(code){code=code.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code))throw new Error('Enter a valid 12-character invitation code.');const inviteRef=doc(db,'roomInvites',code),invite=await getDoc(inviteRef);if(!invite.exists()||!invite.data().active)throw new Error('That invitation code is invalid or no longer active.');const roomId=invite.data().roomId,roomRef=doc(db,'privateRooms',roomId);const joinReqRef=doc(db,'privateRooms',roomId,'joinRequests',state.user.uid),memberRef=doc(db,'privateRooms',roomId,'members',state.user.uid),linkRef=doc(db,'users',state.user.uid,'roomLinks',roomId);const batch=writeBatch(db);batch.set(joinReqRef,{roomId,code,createdAt:serverTimestamp()});batch.set(memberRef,{uid:state.user.uid,role:'member',joinedAt:serverTimestamp(),lastActive:serverTimestamp()});batch.set(linkRef,{roomId,role:'member',joinedAt:serverTimestamp()});batch.update(roomRef,{memberCount:increment(1)});await batch.commit();const roomSnap=await getDoc(roomRef);if(!roomSnap.exists())throw new Error('Room data could not be read after joining.');const roomData=roomSnap.data();state.privateRoomCache[roomId]=roomData;await deleteDoc(joinReqRef).catch(()=>{});closeModal();await openChat({key:`private:${roomId}`,id:roomId,kind:'private',title:roomData.name,subtitle:roomData.description||'Private room',avatarKey:roomId,memberCount:roomData.memberCount,role:'member'});toast(`Joined ${roomData.name}.`);}
+    async function leavePrivateRoom(){const c=state.activeChat;if(!c||c.kind!=='private')return;const m=await getDoc(doc(db,'privateRooms',c.id,'members',state.user.uid));if(m.exists()&&m.data().role==='owner'){openModal('room-manage');return;}openConfirm('Leave this room?','You will need a new invitation code to rejoin.',async()=>{await clearTyping();const batch=writeBatch(db);batch.delete(doc(db,'privateRooms',c.id,'members',state.user.uid));batch.delete(doc(db,'users',state.user.uid,'roomLinks',c.id));batch.update(doc(db,'privateRooms',c.id),{memberCount:increment(-1),lastMemberRemoved:state.user.uid,removedAt:serverTimestamp()});await batch.commit();toast('You left the private room.');closeModal();backToChats();});}
+    async function regenerateInvite(){const c=state.activeChat;if(!c||c.kind!=='private')return;const linkRef=doc(db,'users',state.user.uid,'roomLinks',c.id),linkSnap=await getDoc(linkRef);if(!linkSnap.exists()||linkSnap.data().role!=='owner')throw new Error('Only the room owner can regenerate the invitation.');const oldCode=linkSnap.data().inviteCode,newCode=randomCode(),batch=writeBatch(db);if(oldCode)batch.update(doc(db,'roomInvites',oldCode),{active:false,updatedAt:serverTimestamp()});batch.set(doc(db,'roomInvites',newCode),{roomId:c.id,createdBy:state.user.uid,active:true,createdAt:serverTimestamp()});batch.update(linkRef,{inviteCode:newCode});await batch.commit();showInviteCode(newCode);}
+    async function closePrivateRoom(){const c=state.activeChat;if(!c||c.kind!=='private')return;openConfirm('Close this room?','This disables new messages and invitation codes. Existing message records remain in Firestore; permanent recursive deletion requires a trusted backend.',async()=>{await clearTyping();const roomRef=doc(db,'privateRooms',c.id);const linkRef=doc(db,'users',state.user.uid,'roomLinks',c.id);const m=await getDoc(doc(db,'privateRooms',c.id,'members',state.user.uid));if(!m.exists()||m.data().role!=='owner')throw new Error('Only the owner can close this room.');const linkSnap=await getDoc(linkRef);const batch=writeBatch(db);batch.update(roomRef,{active:false,updatedAt:serverTimestamp()});if(linkSnap.data()?.inviteCode)batch.update(doc(db,'roomInvites',linkSnap.data().inviteCode),{active:false,updatedAt:serverTimestamp()});batch.delete(linkRef);await batch.commit();toast('Room closed.');closeModal();backToChats();});}
+    async function loadRoomMembers(){const c=state.activeChat;if(!c||!['private','random'].includes(c.kind))return [];const coll=c.kind==='private'?collection(db,'privateRooms',c.id,'members'):collection(db,'randomRooms',c.id,'members');const snap=await getDocs(query(coll,orderBy('joinedAt'),limit(80)));return Promise.all(snap.docs.map(async d=>{const profile=await fetchProfile(d.id);return {uid:d.id,role:d.data().role,profile,lastActive:d.data().lastActive};}));}
+
+    // 09.10 · Search and notifications
+    function searchMessages(){openModal('message-search',{chat:state.activeChat});}
+    async function runMessageSearch(term){const chat=state.modal?.chat;if(!chat||!term.trim())return;const value=term.trim();try{const q=query(chatMessageCollection(chat),orderBy('text'),startAt(value),endAt(value+'\uf8ff'),limit(20));const snap=await getDocs(q);const results=snap.docs.map(d=>({id:d.id,...d.data()}));const box=$('#messageSearchResults');if(!box)return;box.innerHTML=results.length?results.map(m=>`<button class="mini-result" style="width:100%;text-align:left;background:transparent;border:0" data-action="jump-message" data-message-id="${esc(m.id)}"><span class="avatar tiny" style="background:${colorFor(m.senderId)}">${esc(initials(state.profileCache.get(m.senderId)?.fullName||'U'))}</span><span class="result-copy"><strong>${esc(state.profileCache.get(m.senderId)?.fullName||'Message')}</strong><small>${esc(m.text)}</small><small>${esc(timeLabel(m.createdAt))}</small></span></button>`).join(''):'<div class="empty-inline">No messages beginning with that phrase were found.</div>';}catch(err){toast('Search failed. Try again or check Firestore rules.','error');}}
+    async function markNotificationRead(id){try{await updateDoc(doc(db,'notifications',state.user.uid,'items',id),{read:true});}catch{}}
+    async function markAllNotificationsRead(){const unread=state.notifications.filter(x=>!x.read);if(!unread.length)return;const batch=writeBatch(db);unread.slice(0,450).forEach(n=>batch.update(doc(db,'notifications',state.user.uid,'items',n.id),{read:true}));try{await batch.commit();toast('Notifications marked as read.');}catch(err){toast('Could not mark notifications read.','error');}}
+    async function deleteNotification(id){try{await deleteDoc(doc(db,'notifications',state.user.uid,'items',id));}catch(err){toast('Could not delete notification.','error');}}
+
+    // 09.11 · Settings, profile editing, theme preferences and account operations
+    function openSettings(tab='profile'){state.modal={type:'settings'};state.modalTab=tab;renderModal();}
+    function renderSettingsContent(){const box=$('#settingsContent');if(!box)return;const tab=state.modalTab||'profile';const p=state.prefs||defaultPrefs;const profile=state.profile||{};if(tab==='profile'){box.innerHTML=`<div class="field"><label>Full name</label><input id="settingsFullName" maxlength="60" value="${esc(profile.fullName||'')}"></div><div class="field"><label>Username</label><input id="settingsUsername" maxlength="20" value="${esc(profile.username||'')}"><span class="hint">Changing your username also changes your private Firebase sign-in identifier.</span></div><div class="field"><label>Current password (only needed to change username)</label><input id="settingsCurrentPassword" type="password" autocomplete="current-password" placeholder="Leave blank if username is unchanged"></div><div class="field"><label>Bio</label><textarea id="settingsBio" maxlength="160" placeholder="A little about you">${esc(profile.bio||'')}</textarea><span class="hint">Up to 160 characters.</span></div><button class="btn small" data-action="save-profile">Save profile</button>`;}
+      else if(tab==='appearance'){box.innerHTML=`<div class="setting-card"><h4>Theme</h4><p>Choose a comfortable look for your conversations.</p><div class="setting-row"><span><strong>Dark mode</strong><small>Use a darker palette throughout Orbit.</small></span><button class="switch ${p.theme==='dark'?'on':''}" data-action="pref-toggle" data-pref="theme" data-value="dark"></button></div></div><div class="field"><label>Accent color</label><select id="prefAccent"><option value="blue" ${p.accent==='blue'?'selected':''}>Telegram blue</option><option value="violet" ${p.accent==='violet'?'selected':''}>Violet</option><option value="teal" ${p.accent==='teal'?'selected':''}>Teal</option><option value="rose" ${p.accent==='rose'?'selected':''}>Rose</option><option value="amber" ${p.accent==='amber'?'selected':''}>Amber</option></select></div><div class="field"><label>Chat background</label><select id="prefWallpaper"><option value="default" ${p.wallpaper==='default'?'selected':''}>Soft pattern</option><option value="paper" ${p.wallpaper==='paper'?'selected':''}>Paper</option><option value="blue" ${p.wallpaper==='blue'?'selected':''}>Cool blue</option><option value="mint" ${p.wallpaper==='mint'?'selected':''}>Mint</option></select></div><button class="btn small" data-action="save-appearance">Save appearance</button>`;}
+      else if(tab==='privacy'){box.innerHTML=`<div class="setting-card"><h4>Presence visibility</h4><p>Presence is shared through Firebase Realtime Database. Friend-only visibility needs a trusted cross-database membership mirror, so this client-only build offers everyone or nobody.</p><div class="field" style="margin-top:13px"><label>Who can see when you're online / last seen?</label><select id="privacyVisibility"><option value="everyone" ${p.privacy.onlineVisibility==='everyone'?'selected':''}>Everyone signed in</option><option value="nobody" ${p.privacy.onlineVisibility==='nobody'?'selected':''}>Nobody (except you)</option></select></div><div class="field"><label>Friend requests</label><select id="privacyRequests"><option value="everyone" ${p.privacy.friendRequests==='everyone'?'selected':''}>Allow requests</option><option value="none" ${p.privacy.friendRequests==='none'?'selected':''}>Don't allow new requests</option></select></div><button class="btn small" data-action="save-privacy">Save privacy</button></div><div class="setting-card"><div style="display:flex;justify-content:space-between;align-items:center"><div><h4>Blocked users</h4><p>People you've blocked cannot request or DM you.</p></div><button class="btn secondary small" data-action="load-blocked">Manage</button></div><div id="blockedList"></div></div>`;}
+      else if(tab==='notifications'){box.innerHTML=`<div class="setting-card"><h4>Notifications</h4>${[['messages','Direct messages','Notify when a friend sends you a message.'],['friendRequests','Friend requests','Notify when someone sends or accepts a request.'],['rooms','Room activity','Room messages are not pushed in this client-only build.']].map(([key,title,desc])=>`<div class="setting-row"><span><strong>${title}</strong><small>${desc}</small></span><button class="switch ${p.notifications[key]?'on':''}" data-action="pref-toggle" data-pref="notifications.${key}"></button></div>`).join('')}</div><div class="warning-note">Orbit notifications are in-app Firestore records. Browser push notifications are not configured in this single-file build.</div>`;}
+      else if(tab==='chat'){box.innerHTML=`<div class="setting-card"><h4>Chat behavior</h4><div class="setting-row"><span><strong>Enter to send</strong><small>Use Shift + Enter for a new line.</small></span><button class="switch ${p.enterToSend?'on':''}" data-action="pref-toggle" data-pref="enterToSend"></button></div><div class="setting-row"><span><strong>Message preview</strong><small>Show the last message in the chat list.</small></span><button class="switch ${p.messagePreview?'on':''}" data-action="pref-toggle" data-pref="messagePreview"></button></div></div><div class="warning-note">Text messages only. File, image, voice, and video features are intentionally excluded.</div>`;}
+      else if(tab==='account'){box.innerHTML=`<div class="setting-card"><h4>Change password</h4><div class="field" style="margin-top:12px"><label>Current password</label><input id="passwordCurrent" type="password" autocomplete="current-password"></div><div class="field"><label>New password</label><input id="passwordNew" type="password" autocomplete="new-password"></div><div class="field"><label>Confirm new password</label><input id="passwordConfirm" type="password" autocomplete="new-password"></div><button class="btn small" data-action="change-password">Update password</button></div><div class="setting-card"><h4>Account</h4><p>Username: @${esc(profile.username||'')} · Created ${esc(fmtDate(profile.createdAt)||'recently')}</p><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn secondary small" data-action="logout">Sign out</button><button class="btn danger small" data-action="delete-account">Delete account</button></div><div class="warning-note danger-note">Account deletion removes your Firebase Auth account and profile reservation. Existing messages and room history are not recursively erased without a trusted backend.</div></div>`;}
+    }
+    function renderSettingsModal(){const tabs=[['profile','user','My profile'],['appearance','sun','Appearance'],['privacy','lock','Privacy'],['notifications','bell','Notifications'],['chat','message','Chat settings'],['account','settings','Account']];return `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-card wide"><header class="modal-head"><h3>Settings</h3><button class="icon-btn sm" data-action="close-modal"><span class="icon" data-icon="close"></span></button></header><div class="modal-body"><div class="settings-layout"><nav class="settings-tabs">${tabs.map(([id,ico,label])=>`<button class="${state.modalTab===id?'active':''}" data-action="settings-tab" data-tab="${id}"><span class="icon" data-icon="${ico}"></span>${label}</button>`).join('')}</nav><section class="settings-content" id="settingsContent"></section></div></div></section></div>`;}
+    async function saveProfile(){const fullName=$('#settingsFullName').value.trim(),newUsername=$('#settingsUsername').value.trim().toLowerCase(),bio=$('#settingsBio').value.trim(),password=$('#settingsCurrentPassword').value;if(fullName.length<2||fullName.length>60)throw new Error('Full name must be 2–60 characters.');if(bio.length>160)throw new Error('Bio must be 160 characters or fewer.');if(newUsername!==state.profile.username){if(!usernameValid(newUsername))throw new Error('Username must be 3–20 lowercase letters, numbers, or underscores.');if(!password)throw new Error('Enter your current password to change your username.');await changeUsername(newUsername,password);}await updateDoc(doc(db,'users',state.user.uid),{fullName,bio,updatedAt:serverTimestamp()});state.profile={...state.profile,fullName,bio};state.profileCache.set(state.user.uid,{...state.profile});renderProfileBits();renderMessages();toast('Profile saved.');}
+    async function changeUsername(newUsername,password){const old=state.profile.username;if(newUsername===old)return;const newRef=doc(db,'usernames',newUsername),oldRef=doc(db,'usernames',old),userRef=doc(db,'users',state.user.uid);const available=await getDoc(newRef);if(available.exists())throw new Error('That username is already taken.');const credential=EmailAuthProvider.credential(state.user.email,password);await reauthenticateWithCredential(state.user,credential);let emailUpdated=false;try{await updateEmail(state.user,makeAuthIdentifier(newUsername));await state.user.getIdToken(true);emailUpdated=true;}catch(e){if(e?.code!=='auth/operation-not-allowed'&&!/verify the new email/i.test(e?.message||''))throw e;}const authEmail=emailUpdated?makeAuthIdentifier(newUsername):state.user.email;try{await runTransaction(db,async tx=>{const [newSnap,oldSnap]=await Promise.all([tx.get(newRef),tx.get(oldRef)]);if(newSnap.exists())throw new Error('That username is already taken.');tx.set(newRef,{uid:state.user.uid,authEmail,createdAt:serverTimestamp()});if(oldSnap.exists()&&oldSnap.data().uid===state.user.uid)tx.delete(oldRef);tx.update(userRef,{username:newUsername,authEmail,updatedAt:serverTimestamp()});});state.profile.username=newUsername;state.profileCache.set(state.user.uid,{...state.profile});}catch(err){if(emailUpdated){try{await updateEmail(state.user,makeAuthIdentifier(old));await state.user.getIdToken(true);}catch(rollback){console.error('Auth identifier rollback failed',rollback);}}throw err;}}
+    async function savePrefs(patch){const next={...state.prefs,...patch,privacy:{...state.prefs.privacy,...(patch.privacy||{})},notifications:{...state.prefs.notifications,...(patch.notifications||{})}};await setDoc(doc(db,'users',state.user.uid,'settings','preferences'),next);state.prefs=next;applyPrefs();if(state.presenceCleanup)updatePresenceVisibility();}
+    async function loadBlockedUsers(){const box=$('#blockedList');if(!box)return;box.innerHTML='<div class="result-count">Loading…</div>';try{const snap=await getDocs(query(collection(db,'blocks',state.user.uid,'users'),limit(100)));if(!snap.docs.length){box.innerHTML='<div class="result-count">No blocked users.</div>';return;}const profiles=await Promise.all(snap.docs.map(async d=>({uid:d.id,profile:await fetchProfile(d.id)})));box.innerHTML=profiles.map(x=>`<div class="modal-row">${avatarHTML(x.profile?.fullName||x.profile?.username,x.uid,'small')}<span class="row-content"><strong>${esc(x.profile?.fullName||'Orbit user')}</strong><small>@${esc(x.profile?.username||'unknown')}</small></span><button class="btn secondary small" data-action="unblock" data-uid="${esc(x.uid)}">Unblock</button></div>`).join('');}catch(err){box.innerHTML='<div class="form-error">Could not load the blocked list.</div>';}}
+    async function changePassword(){const old=$('#passwordCurrent').value,next=$('#passwordNew').value,confirm=$('#passwordConfirm').value;if(next.length<8)throw new Error('New password must be at least 8 characters.');if(next!==confirm)throw new Error('The new passwords do not match.');const credential=EmailAuthProvider.credential(state.user.email,old);await reauthenticateWithCredential(state.user,credential);await updatePassword(state.user,next);toast('Password updated.');$('#passwordCurrent').value='';$('#passwordNew').value='';$('#passwordConfirm').value='';}
+    async function deleteAccount(){const password=$('#deletePassword')?.value;if(!password)throw new Error('Enter your password to confirm account deletion.');const user=state.user,profile=state.profile;const credential=EmailAuthProvider.credential(user.email,password);await reauthenticateWithCredential(user,credential);const userRef=doc(db,'users',user.uid),nameRef=doc(db,'usernames',profile.username);await runTransaction(db,async tx=>{tx.delete(nameRef);tx.delete(userRef);});try{await deleteUser(user);stopSession();showAuth();authMode('login');toast('Account deleted. Existing chat history may remain.');}catch(err){try{await runTransaction(db,async tx=>{tx.set(nameRef,{uid:user.uid,createdAt:serverTimestamp()});tx.set(userRef,profile);});}catch(restoreErr){console.error(restoreErr);}throw err;}}
+
+    // 09.12 · Dialog rendering and event handling
+    function openModal(type,data={}){closeMobileNav();state.modal={type,...data};state.modalTab=type==='friends'?'discover':type==='settings'?'profile':'';renderModal();}
+    function closeModal(){state.modal=null;$('#modalHost').innerHTML='';}
+    function openConfirm(title,body,fn,extra=''){state.confirmFn=fn;openModal('confirm',{title,body,extra});}
+    function modalFrame(title,body,buttons='',wide=false){return `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-card ${wide?'wide':''}"><header class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn sm" data-action="close-modal"><span class="icon" data-icon="close"></span></button></header><div class="modal-body">${body}</div>${buttons?`<footer class="modal-foot">${buttons}</footer>`:''}</section></div>`;}
+    function renderModal(){const host=$('#modalHost');if(!state.modal){host.innerHTML='';return;}let html='';const m=state.modal;
+      if(m.type==='settings'){host.innerHTML=renderSettingsModal();paintIcons(host);renderSettingsContent();return;}
+      if(m.type==='friends'){html=renderFriendsModal();}
+      else if(m.type==='notifications'){html=renderNotificationsModal();}
+      else if(m.type==='profile'){html=renderProfileModal(m);}
+      else if(m.type==='confirm'){html=modalFrame(m.title,`<p class="modal-subtitle">${esc(m.body)}</p>${m.extra||''}`,`<button class="btn secondary" data-action="close-modal">Cancel</button><button class="btn danger" data-action="confirm-action">Continue</button>`);}
+      else if(m.type==='create-room'){html=modalFrame('Create a private room',`<p class="modal-subtitle">Invite-only rooms with owner and member controls.</p><form id="createRoomForm" data-form="create-room"><div class="field"><label>Room name</label><input name="name" maxlength="50" placeholder="Book club, study group…" required></div><div class="field"><label>Description</label><textarea name="description" maxlength="240" placeholder="What is this room about?"></textarea></div><div class="field"><label>Optional room password</label><input name="password" type="password" placeholder="Not available in this client-only build" disabled><span class="hint">Password validation needs trusted server code. Use the high-entropy invitation code for access control.</span></div><div id="roomFormError"></div><button class="btn" type="submit">Create room</button></form>`);}
+      else if(m.type==='join-room'){html=modalFrame('Join a private room',`<p class="modal-subtitle">Enter the 12-character invitation code shared by a room member.</p><form id="joinRoomForm" data-form="join-room"><div class="field"><label>Invitation code</label><input name="code" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="ABCD2345EFGH" required></div><div id="roomFormError"></div><button class="btn" type="submit">Join room</button></form>`);}
+      else if(m.type==='invite-code'){html=modalFrame('Room invitation',`<p class="modal-subtitle">Share this code only with people you want to invite. It is shown once; room owners can regenerate it from the room menu.</p><div class="code-box">${esc(m.code)}</div><button class="btn secondary" data-action="copy-code" data-code="${esc(m.code)}"><span class="icon" data-icon="copy"></span>Copy invitation code</button>`);}
+      else if(m.type==='message-search'){html=modalFrame('Search messages',`<p class="modal-subtitle">Searches message prefixes in this conversation. Full-text search requires a dedicated search service.</p><div class="field"><input id="messageSearchInput" placeholder="Type the beginning of a message…" autocomplete="off"></div><div id="messageSearchResults"></div>`, '',true);}
+      else if(m.type==='forward'){html=modalFrame('Forward message',`<p class="modal-subtitle">Choose a friend to forward this text to.</p>${state.friends.length?state.friends.map(uid=>{const p=state.profileCache.get(uid)||{};const ch=state.chats.find(c=>c.kind==='dm'&&c.otherUid===uid);return `<button class="mini-result" style="width:100%;text-align:left;background:transparent;border:0" data-action="forward-to" data-chat-key="${esc(ch?.key||'')}" data-uid="${esc(uid)}">${avatarHTML(p.fullName||p.username,uid,'small')}<span class="result-copy"><strong>${esc(p.fullName||p.username||'Friend')}</strong><small>@${esc(p.username||'')}</small></span><span class="icon" data-icon="arrow-right"></span></button>`;}).join(''):'<div class="empty-inline">Add a friend before forwarding.</div>'}`);}
+      else if(m.type==='rooms'){html=renderRoomsModal();}
+      else if(m.type==='members'){html=renderMembersModal();}
+      else if(m.type==='room-manage'){html=renderRoomManageModal();}
+      else if(m.type==='message-actions'){
+        const msg=state.messages.get(m.messageId);
+        if(!msg){host.innerHTML='';return;}
+        const own=msg.senderId===state.user?.uid,pinned=state.pins.has(msg.id),myReact=msg.reactions?.[state.user?.uid]||'';
+        const emojis=['👍','❤️','😂','😮','🔥','🙏'];
+        html=modalFrame('Message options',
+          `<div class="msg-sheet-preview">${esc(msg.text||'')}</div>`+
+          `<div class="quick-react-bar">${emojis.map(e=>`<button class="quick-react-btn ${myReact===e?'active':''}" data-action="sheet-react" data-message-id="${esc(msg.id)}" data-emoji="${e}">${e}</button>`).join('')}</div>`+
+          `<div class="sheet-actions">`+
+            `<button class="sheet-action-btn" data-action="reply-message" data-message-id="${esc(msg.id)}"><span class="icon" data-icon="reply"></span>Reply</button>`+
+            `<button class="sheet-action-btn" data-action="copy-message" data-message-id="${esc(msg.id)}"><span class="icon" data-icon="copy"></span>Copy text</button>`+
+            `<button class="sheet-action-btn" data-action="forward-message" data-message-id="${esc(msg.id)}"><span class="icon" data-icon="forward"></span>Forward</button>`+
+            `<button class="sheet-action-btn" data-action="pin-message" data-message-id="${esc(msg.id)}"><span class="icon" data-icon="pin"></span>${pinned?'Unpin message':'Pin message'}</button>`+
+            (own?`<button class="sheet-action-btn" data-action="edit-message" data-message-id="${esc(msg.id)}"><span class="icon" data-icon="edit"></span>Edit message</button>`:'')+
+            `<button class="sheet-action-btn" data-action="hide-message" data-message-id="${esc(msg.id)}"><span class="icon" data-icon="eyeOff"></span>Delete for me</button>`+
+            (own?`<button class="sheet-action-btn danger" data-action="delete-message" data-message-id="${esc(msg.id)}"><span class="icon" data-icon="trash"></span>Delete for everyone</button>`:'')+
+          `</div>`
+        );
+      }
+      else if(m.type==='clear-chat'){const c=state.activeChat;if(!c){host.innerHTML='';return;}const isDm=c.kind==='dm';html=modalFrame('Clear chat',(isDm?`<p class="modal-subtitle">Choose how you want to clear messages with <b>${esc(c.title||'this user')}</b>.</p><div class="sheet-actions" style="margin-top:6px"><button class="sheet-action-btn" data-action="confirm-clear-me"><span class="icon" data-icon="trash"></span>Clear for me only</button><button class="sheet-action-btn danger" data-action="confirm-clear-both"><span class="icon" data-icon="trash"></span>Clear for both sides</button><button class="btn secondary" style="margin-top:6px" data-action="close-modal">Cancel</button></div>`:`<p class="modal-subtitle">Clear all current messages in <b>${esc(c.title||'this room')}</b> for you only? Other members will still see them.</p><div class="sheet-actions" style="margin-top:6px"><button class="sheet-action-btn danger" data-action="confirm-clear-me"><span class="icon" data-icon="trash"></span>Clear chat for me</button><button class="btn secondary" style="margin-top:6px" data-action="close-modal">Cancel</button></div>`));}
+      else if(m.type==='account-delete'){html=modalFrame('Delete your account?',`<p class="modal-subtitle">This permanently deletes your Firebase sign-in and profile reservation. Existing messages, room history, notifications, and any records in nested collections may remain because client-only Firestore cannot recursively erase them.</p><div class="field"><label>Enter your current password</label><input id="deletePassword" type="password" autocomplete="current-password"></div><div id="deleteError"></div>`,`<button class="btn secondary" data-action="close-modal">Cancel</button><button class="btn danger" data-action="confirm-delete-account">Delete account</button>`);}
+      host.innerHTML=html;paintIcons(host);if(m.type==='friends')renderFriendsContent();if(m.type==='notifications')renderNotifications();if(m.type==='rooms')renderRoomList();if(m.type==='members')renderMemberList();if(m.type==='room-manage')renderRoomManageContent();}
+    function renderFriendsModal(){return `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-card wide tall"><header class="modal-head"><h3>Friends</h3><button class="icon-btn sm" data-action="close-modal"><span class="icon" data-icon="close"></span></button></header><div class="modal-body"><div class="seg-tabs"><button class="${state.modalTab==='discover'?'active':''}" data-action="friends-tab" data-tab="discover">Discover</button><button class="${state.modalTab==='friends'?'active':''}" data-action="friends-tab" data-tab="friends">My friends ${state.friends.length?`(${state.friends.length})`:''}</button><button class="${state.modalTab==='requests'?'active':''}" data-action="friends-tab" data-tab="requests">Requests ${state.incoming.length?`(${state.incoming.length})`:''}</button></div><div id="friendsContent"></div></div></section></div>`;}
+    function renderFriendsContent(){const box=$('#friendsContent');if(!box||state.modal?.type!=='friends')return;if(state.modalTab==='discover'){box.innerHTML=`<div class="field"><label>Find people by username</label><input id="userSearchInput" value="${esc(state.userSearchText||'')}" placeholder="Search username…" autocomplete="off" autocapitalize="none"></div><div id="userSearchResults">${state.usersFound.length?state.usersFound.map(p=>{const requested=state.outgoing.some(r=>r.toUid===p.uid);const friend=state.friends.includes(p.uid);const online=userIsOnline(p.uid);return `<div class="mini-result">${avatarHTML(p.fullName,p.uid,'small')}${online?'<i class="online-dot"></i>':''}<span class="result-copy"><strong>${esc(p.fullName||'Orbit user')}</strong><small>@${esc(p.username||'')} · ${online?'Online':esc(statusFor(p.uid))}</small></span>${friend?'<span class="badge" style="background:#40b66c">Friend</span>':requested?'<button class="btn secondary small" disabled>Requested</button>':`<button class="btn small" data-action="send-friend" data-uid="${esc(p.uid)}">Add friend</button>`}</div>`;}).join(''):(state.userSearchText?'<div class="empty-inline">No matching users found.</div>':'<div class="empty-inline">Search a username to find people on Orbit.</div>')}</div>`;}
+      else if(state.modalTab==='friends'){const ids=[...state.friends].sort((a,b)=>Number(userIsOnline(b))-Number(userIsOnline(a)));box.innerHTML=ids.length?`<div class="field"><input id="friendFilter" placeholder="Search friends…"></div><div id="friendRows">${ids.map(uid=>{const p=state.profileCache.get(uid)||{};return `<div class="mini-result" data-friend-row="${esc(uid)}">${avatarHTML(p.fullName||p.username,uid,'small')}<span class="result-copy"><strong>${esc(p.fullName||p.username||'Orbit user')}</strong><small>@${esc(p.username||'')} · ${esc(statusFor(uid))}</small></span><button class="btn small" data-action="open-dm" data-uid="${esc(uid)}">Message</button><button class="icon-btn sm" data-action="friend-more" data-uid="${esc(uid)}"><span class="icon" data-icon="more"></span></button></div>`;}).join('')}</div>`:'<div class="empty-inline">No friends yet. Discover people by username and send a request.</div>';}
+      else{const incoming=state.incoming.map(r=>({...r,direction:'in'})),outgoing=state.outgoing.map(r=>({...r,direction:'out'}));const all=[...incoming,...outgoing];box.innerHTML=all.length?all.map(r=>{const uid=r.direction==='in'?r.fromUid:r.toUid,p=state.profileCache.get(uid)||{};fetchProfile(uid);return `<div class="mini-result">${avatarHTML(p.fullName||p.username,uid,'small')}<span class="result-copy"><strong>${esc(p.fullName||p.username||'Orbit user')}</strong><small>@${esc(p.username||'')} · ${r.direction==='in'?'Incoming request':'Request sent'}</small></span>${r.direction==='in'?`<button class="btn small" data-action="accept-request" data-id="${esc(r.id)}">Accept</button><button class="btn secondary small" data-action="reject-request" data-id="${esc(r.id)}">Decline</button>`:`<button class="btn secondary small" data-action="cancel-request" data-id="${esc(r.id)}">Cancel</button>`}</div>`;}).join(''):'<div class="empty-inline">No pending friend requests.</div>';}}
+    function renderProfileModal(m){const p=m.profile||{},self=m.self||m.uid===state.user?.uid,online=userIsOnline(m.uid);return `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-card"><header class="modal-head"><h3>${self?'My profile':'Profile'}</h3><button class="icon-btn sm" data-action="close-modal"><span class="icon" data-icon="close"></span></button></header><div class="modal-body" style="text-align:center;padding:26px">${avatarHTML(p.fullName||p.username,m.uid,'large')}<h2 style="margin:13px 0 5px;font-size:20px">${esc(p.fullName||'Orbit user')}</h2><div style="color:var(--accent);font-size:12px">@${esc(p.username||'unknown')}</div><p style="font-size:12px;color:var(--muted);line-height:1.6;margin:15px auto;max-width:360px">${esc(p.bio||'No bio yet.')}</p><div class="eyebrow" style="letter-spacing:0;text-transform:none;font-size:11px">${self?'Your profile':online?'Online':esc(statusFor(m.uid))}</div><div style="margin-top:21px;display:flex;justify-content:center;gap:8px">${self?'<button class="btn" data-action="settings-tab-open">Edit profile</button>':state.friends.includes(m.uid)?`<button class="btn" data-action="open-dm" data-uid="${esc(m.uid)}">Message</button><button class="btn secondary" data-action="remove-friend" data-uid="${esc(m.uid)}">Remove friend</button><button class="btn secondary" data-action="block-user" data-uid="${esc(m.uid)}">Block</button>`:state.outgoing.some(r=>r.toUid===m.uid)?'<button class="btn secondary" disabled>Request sent</button>':`<button class="btn" data-action="send-friend" data-uid="${esc(m.uid)}">Add friend</button>`}</div><div class="hint" style="margin-top:19px">On Orbit since ${esc(fmtDate(p.createdAt)||'recently')}</div></div></section></div>`;}
+    function renderNotificationsModal(){return `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-card sheet-right"><header class="modal-head"><div><h3>Notifications</h3><span class="hint">Activity across your chats</span></div><div style="display:flex;gap:3px"><button class="icon-btn sm" data-action="mark-all-notifications" title="Mark all read"><span class="icon" data-icon="check"></span></button><button class="icon-btn sm" data-action="close-modal"><span class="icon" data-icon="close"></span></button></div></header><div class="modal-body" id="notificationList"></div></section></div>`;}
+    function renderNotifications(){const box=$('#notificationList');if(!box||state.modal?.type!=='notifications')return;box.innerHTML=state.notifications.length?state.notifications.map(n=>`<div class="notification-item ${n.read?'':'unread'}" data-action="open-notification" data-id="${esc(n.id)}" data-type="${esc(n.type)}" data-conversation="${esc(n.conversationId||'')}"><span class="avatar tiny" style="background:${colorFor(n.actorUid)}">${esc(initials(state.profileCache.get(n.actorUid)?.fullName||'•'))}</span><span class="notif-copy"><strong>${esc(n.type==='friend_request'?'Friend request':n.type==='friend_accepted'?'Request accepted':n.type==='message'?'New message':'Orbit activity')}</strong><p>${esc(n.text||'You have a new notification.')}</p><time>${esc(timeLabel(n.createdAt))}${n.createdAt?' · '+esc(fmtDate(n.createdAt)):''}</time></span><button class="icon-btn sm" data-action="delete-notification" data-id="${esc(n.id)}" title="Delete"><span class="icon" data-icon="trash"></span></button></div>`).join(''):'<div class="empty-inline">You are all caught up.<br>New friend requests and messages will appear here.</div>';paintIcons(box);}
+    function renderRoomsModal(){return `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-card wide"><header class="modal-head"><h3>Private rooms</h3><button class="icon-btn sm" data-action="close-modal"><span class="icon" data-icon="close"></span></button></header><div class="modal-body"><p class="modal-subtitle">Create an invite-only room or join one using a code.</p><div style="display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap"><button class="btn" data-action="create-room"><span class="icon" data-icon="plus"></span>Create room</button><button class="btn secondary" data-action="join-room"><span class="icon" data-icon="lock"></span>Join with code</button></div><div id="roomList"></div></div></section></div>`;}
+    function renderRoomList(){const box=$('#roomList');if(!box)return;const links=state.roomLinks;if(!links.length){box.innerHTML='<div class="empty-inline">You have not joined any private rooms yet.</div>';return;}box.innerHTML=links.map(l=>{const id=l.roomId||l.id,r=state.privateRoomCache[id]||{};if(r.active===false)return '';return `<div class="mini-result">${avatarHTML(r.name||'Private room',id,'small')}<span class="result-copy"><strong>${esc(r.name||'Private Room')}</strong><small>${esc(r.description||'Invite-only room')} · ${r.memberCount||0} members</small></span><button class="btn small" data-action="open-private" data-room-id="${esc(id)}">Open</button></div>`;}).join('')||'<div class="empty-inline">No active rooms found.</div>';}
+    function renderMembersModal(){return `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-card"><header class="modal-head"><h3>Room members</h3><button class="icon-btn sm" data-action="close-modal"><span class="icon" data-icon="close"></span></button></header><div class="modal-body"><div id="memberList" class="member-list"><div class="empty-inline">Loading members…</div></div></div></section></div>`;}
+    async function renderMemberList(){const box=$('#memberList');if(!box||!state.activeChat)return;try{if(state.activeChat.kind==='general'){const users=await getDocs(query(collection(db,'users'),orderBy('createdAt','desc'),limit(30)));box.innerHTML=`<div class="result-count">General Room · recent registered members (${users.size})</div>`+users.docs.map(d=>{const p=d.data();return `<div class="modal-row">${avatarHTML(p.fullName,d.id,'small')}<span class="row-content"><strong>${esc(p.fullName||'Orbit user')}</strong><small>@${esc(p.username||'')} · ${userIsOnline(d.id)?'Online':esc(statusFor(d.id))}</small></span></div>`;}).join('');return;}const members=await loadRoomMembers();const myRole=members.find(m=>m.uid===state.user.uid)?.role;const canManage=['owner','admin'].includes(myRole);if(state.activeChat.kind==='private')state.activeChat.myRole=myRole;box.innerHTML=members.length?members.map(m=>`<div class="modal-row">${avatarHTML(m.profile?.fullName||m.profile?.username,m.uid,'small')}<span class="row-content"><strong>${esc(m.profile?.fullName||m.profile?.username||'Orbit user')} ${m.role==='owner'?'<span class="eyebrow">Owner</span>':m.role==='admin'?'<span class="eyebrow">Admin</span>':''}</strong><small>@${esc(m.profile?.username||'')} · ${userIsOnline(m.uid)?'Online':esc(statusFor(m.uid))}</small></span>${state.activeChat.kind==='private'&&canManage&&m.uid!==state.user.uid?`${myRole==='owner'?`<button class="btn secondary small" data-action="member-role" data-uid="${esc(m.uid)}" data-role="${m.role==='admin'?'member':'admin'}">${m.role==='admin'?'Demote':'Make admin'}</button>`:''}<button class="icon-btn sm" data-action="remove-member" data-uid="${esc(m.uid)}"><span class="icon" data-icon="userX"></span></button>`:''}</div>`).join(''):'<div class="empty-inline">No members to show.</div>';}catch(err){box.innerHTML='<div class="form-error">Could not load members.</div>';}}
+    function renderRoomManageModal(){return `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal-card"><header class="modal-head"><h3>Room options</h3><button class="icon-btn sm" data-action="close-modal"><span class="icon" data-icon="close"></span></button></header><div class="modal-body" id="roomManageContent"></div></section></div>`;}
+    async function renderRoomManageContent(){const box=$('#roomManageContent'),c=state.activeChat;if(!box||!c)return;const link=await getDoc(doc(db,'users',state.user.uid,'roomLinks',c.id));const member=await getDoc(doc(db,'privateRooms',c.id,'members',state.user.uid));const role=member.data()?.role||link.data()?.role;const owner=role==='owner';box.innerHTML=`<div class="setting-card"><h4>${esc(c.title)}</h4><p>${esc(c.subtitle||'Private room')} · ${c.memberCount||0} members</p></div>${owner?`<form id="roomDetailsForm" data-form="room-details" class="setting-card"><h4>Edit room details</h4><div class="field" style="margin:10px 0"><label>Room name</label><input name="name" maxlength="50" value="${esc(c.title)}" required></div><div class="field" style="margin:0 0 10px"><label>Description</label><textarea name="description" maxlength="240">${esc(c.subtitle==='Private room'?'':c.subtitle||'')}</textarea></div><button class="btn secondary small" type="submit">Save details</button></form>`:''}<button class="modal-row" style="width:100%;border:0;background:transparent;text-align:left" data-action="show-members"><span class="icon" data-icon="users"></span><span class="row-content"><strong>View members</strong><small>See who is in this room.</small></span></button>${owner?`<button class="modal-row" style="width:100%;border:0;background:transparent;text-align:left" data-action="share-room-code"><span class="icon" data-icon="copy"></span><span class="row-content"><strong>Show invitation code</strong><small>Copy the current code or generate a new one.</small></span></button><button class="modal-row" style="width:100%;border:0;background:transparent;text-align:left" data-action="regenerate-code"><span class="icon" data-icon="shuffle"></span><span class="row-content"><strong>Regenerate invitation</strong><small>Previous invitations stop working.</small></span></button><button class="modal-row" style="width:100%;border:0;background:transparent;text-align:left;color:#d64d4d" data-action="close-private-room"><span class="icon" data-icon="trash"></span><span class="row-content"><strong>Close room</strong><small>Disable access and new messages.</small></span></button>`:`<button class="modal-row" style="width:100%;border:0;background:transparent;text-align:left;color:#d64d4d" data-action="leave-private"><span class="icon" data-icon="logout"></span><span class="row-content"><strong>Leave room</strong><small>Leave this private room.</small></span></button>`}`;paintIcons(box);}
+    function showInviteCode(code){openModal('invite-code',{code});}
+
+    // 09.13 · Settings forms and search debouncing
+    let userSearchTimer=null,messageSearchTimer=null;document.addEventListener('input',event=>{if(event.target.id==='userSearchInput'){state.userSearchText=event.target.value;clearTimeout(userSearchTimer);userSearchTimer=setTimeout(()=>searchUsers(event.target.value),320);}if(event.target.id==='friendFilter'){const term=event.target.value.toLowerCase();$$('[data-friend-row]').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(term));}if(event.target.id==='messageSearchInput'){clearTimeout(messageSearchTimer);messageSearchTimer=setTimeout(()=>runMessageSearch(event.target.value),360);}if(event.target.id==='chatSearch'){state.chatQuery=event.target.value;renderChatList();}if(event.target.id==='messageInput'){resizeComposer();typeIntoChat();}});
+    document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.form)return;event.preventDefault();const submitBtn=form.querySelector('button[type="submit"]');const prevLabel=submitBtn?submitBtn.textContent:'';if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='Please wait…';}const fd=new FormData(form);try{if(form.dataset.form==='create-room')await createPrivateRoom(fd.get('name'),fd.get('description')||'');if(form.dataset.form==='join-room')await joinPrivateRoom(fd.get('code'));if(form.dataset.form==='room-details'){const name=String(fd.get('name')||'').trim(),description=String(fd.get('description')||'').trim();if(name.length<3||name.length>50)throw new Error('Room name must be 3–50 characters.');if(description.length>240)throw new Error('Description must be 240 characters or fewer.');await updateDoc(doc(db,'privateRooms',state.activeChat.id),{name,description,updatedAt:serverTimestamp()});state.activeChat.title=name;state.activeChat.subtitle=description||'Private room';state.privateRoomCache[state.activeChat.id]={...state.privateRoomCache[state.activeChat.id],name,description};renderActiveHeader();buildChatList();toast('Room details saved.');}}catch(err){const box=$('#roomFormError');if(box)box.innerHTML=`<div class="form-error">${esc(err.message||'Could not complete the request.')}</div>`;else toast(err.message||'Could not complete the request.','error');}finally{if(submitBtn&&submitBtn.isConnected){submitBtn.disabled=false;submitBtn.textContent=prevLabel;}}});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(state.modal)closeModal();else if($('#sidebar').classList.contains('mobile-open'))toggleNav();else if(state.activeChat&&window.innerWidth<=680)backToChats();}if(event.key==='Enter'&&event.target.id==='messageInput'&&!event.shiftKey){if(state.prefs.enterToSend){event.preventDefault();sendMessage();}}if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();$('#chatSearch').focus();}});
+    function toggleNav(){if(window.innerWidth<=680){const open=$('#sidebar').classList.toggle('mobile-open');$('#mobileMenuScrim').classList.toggle('open',open);}else document.body.classList.toggle('nav-collapsed');}
+    function backToChats(){clearTyping();stopChatWatchers();state.activeChat=null;$('#activeChat').classList.add('hidden');$('#emptyState').classList.remove('hidden');$('#appShell').classList.remove('chat-open');state.mobileNavTab='chats';$$('.mobile-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='chats'));renderChatList();}
+    function openRooms(){openModal('rooms');}
+    function showChatMenu(){const c=state.activeChat;if(!c)return;const existing=$('#chatActionMenu');if(existing){existing.remove();return;}const menu=document.createElement('div');menu.id='chatActionMenu';menu.className='popup-menu';menu.style.cssText='right:12px;top:58px';const setting=state.chatSettings[c.key]||{};let options=`<button data-action="chat-search"><span class="icon" data-icon="search"></span>Search messages</button><button data-action="pin-chat"><span class="icon" data-icon="pin"></span>${isPinned(c)?'Unpin chat':'Pin chat'}</button><button data-action="toggle-mute"><span class="icon" data-icon="bell"></span>${setting.muted?'Unmute':'Mute'} notifications</button><button data-action="mark-unread"><span class="icon" data-icon="message"></span>Mark as unread</button>`;if(c.kind==='dm')options+=`<button data-action="view-profile"><span class="icon" data-icon="user"></span>View profile</button><button class="danger" data-action="block-active"><span class="icon" data-icon="ban"></span>Block user</button>`;if(c.kind==='private')options+=`<button data-action="manage-room"><span class="icon" data-icon="settings"></span>Room options</button>`;if(c.kind==='random')options+=`<button class="danger" data-action="leave-random"><span class="icon" data-icon="logout"></span>Leave random room</button>`;if(c.kind==='private'&&c.role!=='owner')options+=`<button class="danger" data-action="leave-private"><span class="icon" data-icon="logout"></span>Leave room</button>`;if(c.kind!=='general')options+=`<button data-action="archive-chat"><span class="icon" data-icon="archive"></span>${setting.archived?'Unarchive':'Archive'} chat</button>`;options+=`<button class="danger" data-action="clear-chat"><span class="icon" data-icon="trash"></span>Clear chat</button>`;menu.innerHTML=options;$('#activeChat').append(menu);paintIcons(menu);}
+    function closeMenu(){ $$('.popup-menu').forEach(m=>m.remove());state.openMessageMenu=null; }
+    async function handleClick(action,el,event){const uid=el.dataset.uid,id=el.dataset.id||el.dataset.messageId,key=el.dataset.chatKey;switch(action){
+      case 'auth-mode':authMode(el.dataset.mode);break;case 'toggle-password':{const input=$(`#${el.dataset.target}`);input.type=input.type==='password'?'text':'password';break;}
+      case 'toggle-nav':toggleNav();break;case 'view':setView(el.dataset.view);break;case 'open-general':closeMobileNav();setView('all');await openChat(state.chats.find(x=>x.kind==='general'));if(window.innerWidth<=680)$('#appShell').classList.add('chat-open');break;case 'random-room':closeMobileNav();await joinRandomRoom();break;case 'open-chat':{const c=currentChatByKey(key);if(c)await openChat(c);if(window.innerWidth<=680){$('#sidebar').classList.remove('mobile-open');$('#mobileMenuScrim').classList.remove('open');}break;}
+      case 'open-dm':closeModal();await openDM(uid);break;case 'friends':openModal('friends');break;case 'friends-tab':state.modalTab=el.dataset.tab;renderFriendsContent();$$('.seg-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.modalTab));break;case 'send-friend':await sendFriendRequest(uid);break;case 'accept-request':await respondFriendRequest(id,true);break;case 'reject-request':await respondFriendRequest(id,false);break;case 'cancel-request':await cancelRequest(id);break;case 'friend-more':openFriendProfile(uid);break;case 'remove-friend':await removeFriend(uid);break;case 'block-user':await blockUser(uid);break;case 'unblock':await unblockUser(uid);break;case 'settings':openSettings();break;case 'settings-tab':state.modalTab=el.dataset.tab;$$('.settings-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.modalTab));renderSettingsContent();break;case 'settings-tab-open':closeModal();openSettings('profile');break;
+      case 'save-profile':try{await saveProfile();}catch(err){toast(err.message||'Could not save profile.','error');}break;case 'save-appearance':try{await savePrefs({accent:$('#prefAccent').value,wallpaper:$('#prefWallpaper').value});toast('Appearance saved.');}catch(err){toast('Could not save settings.','error');}break;case 'save-privacy':try{await savePrefs({privacy:{onlineVisibility:$('#privacyVisibility').value,friendRequests:$('#privacyRequests').value}});toast('Privacy settings saved.');}catch(err){toast('Could not save settings.','error');}break;case 'pref-toggle':{const pref=el.dataset.pref,val=el.dataset.value;if(pref==='theme'){await savePrefs({theme:state.prefs.theme==='dark'?'light':'dark'});renderSettingsContent();}else if(pref==='enterToSend'){await savePrefs({enterToSend:!state.prefs.enterToSend});renderSettingsContent();}else if(pref==='messagePreview'){await savePrefs({messagePreview:!state.prefs.messagePreview});renderSettingsContent();buildChatList();}else if(pref.startsWith('notifications.')){const k=pref.split('.')[1];await savePrefs({notifications:{[k]:!state.prefs.notifications[k]}});renderSettingsContent();}break;}
+      case 'change-password':try{await changePassword();}catch(err){toast(friendlyAuthError(err),'error');}break;case 'logout':if(auth){try{await signOut(auth);stopSession();showAuth();authMode('login');}catch(err){toast('Could not sign out.','error');}}break;case 'delete-account':openModal('account-delete');break;case 'confirm-delete-account':try{await deleteAccount();}catch(err){const box=$('#deleteError');if(box)box.innerHTML=`<div class="form-error">${esc(friendlyAuthError(err))}</div>`;}break;case 'load-blocked':await loadBlockedUsers();break;
+      case 'notifications':openModal('notifications');break;case 'mark-all-notifications':await markAllNotificationsRead();break;case 'delete-notification':event?.stopPropagation?.();await deleteNotification(id);break;case 'open-notification':{const n=state.notifications.find(x=>x.id===id);if(n)await markNotificationRead(id);if(n?.type==='friend_request'){closeModal();openModal('friends');state.modalTab='requests';setTimeout(()=>{renderFriendsContent();$$('.seg-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='requests'));},0);}else if(n?.conversationId){closeModal();const c=state.chats.find(x=>x.id===n.conversationId);if(c)await openChat(c);}break;}
+      case 'close-modal':closeModal();break;case 'backdrop-close':if(el===event.target)closeModal();break;case 'confirm-action':{const fn=state.confirmFn;state.confirmFn=null;closeModal();try{await fn?.();}catch(err){toast(err.message||'Operation failed.','error');}break;}
+      case 'create-room':openModal('create-room');break;case 'join-room':openModal('join-room');break;case 'open-private':{const id=el.dataset.roomId,room=state.privateRoomCache[id];closeModal();if(room)await openChat({key:`private:${id}`,id,kind:'private',title:room.name||'Private Room',subtitle:room.description||'Private room',avatarKey:id,memberCount:room.memberCount});break;}case 'copy-code':try{await navigator.clipboard.writeText(el.dataset.code);toast('Invitation code copied.');}catch{toast('Could not copy code.','error');}break;case 'rooms':openRooms();break;case 'show-members':closeMenu();openModal('members');break;case 'manage-room':closeMenu();openModal('room-manage');break;case 'share-room-code':try{const l=await getDoc(doc(db,'users',state.user.uid,'roomLinks',state.activeChat.id));if(l.data()?.inviteCode)showInviteCode(l.data().inviteCode);else toast('No active invitation found.','error');}catch(err){toast('Could not load invitation.','error');}break;case 'regenerate-code':try{await regenerateInvite();}catch(err){toast(err.message||'Could not regenerate code.','error');}break;case 'close-private-room':await closePrivateRoom();break;case 'leave-private':await leavePrivateRoom();break;case 'leave-random':closeMenu();await leaveRandomRoom();break;case 'member-role':try{await updateDoc(doc(db,'privateRooms',state.activeChat.id,'members',uid),{role:el.dataset.role,updatedAt:serverTimestamp()});renderMemberList();toast(`Member role updated.`);}catch(err){toast('Only room owners can change roles.','error');}break;case 'remove-member':openConfirm('Remove this member?','They will lose access to this private room.',async()=>{const batch=writeBatch(db);batch.delete(doc(db,'privateRooms',state.activeChat.id,'members',uid));batch.update(doc(db,'privateRooms',state.activeChat.id),{memberCount:increment(-1),lastMemberRemoved:uid,removedAt:serverTimestamp()});batch.delete(doc(db,'users',uid,'roomLinks',state.activeChat.id));await batch.commit();renderMemberList();});break;
+      case 'open-chat-menu':showChatMenu();break;case 'chat-menu':showChatMenu();break;case 'chat-search':closeMenu();searchMessages();break;case 'search-messages':searchMessages();break;case 'pin-chat':if(state.activeChat)await pinChat(state.activeChat);closeMenu();break;case 'toggle-mute':if(state.activeChat){const setting=state.chatSettings[state.activeChat.key]||{};await saveChatSetting(state.activeChat.key,{muted:!setting.muted});toast(setting.muted?'Notifications unmuted.':'Chat muted.');}closeMenu();break;case 'mark-unread':if(state.activeChat)await saveChatSetting(state.activeChat.key,{forceUnread:true});closeMenu();toast('Marked as unread.');break;case 'archive-chat':if(state.activeChat){const value=!state.chatSettings[state.activeChat.key]?.archived;await saveChatSetting(state.activeChat.key,{archived:value});closeMenu();if(value)backToChats();toast(value?'Chat archived.':'Chat unarchived.');}break;case 'clear-chat':closeMenu();if(state.activeChat)openModal('clear-chat');break;case 'confirm-clear-me':await clearChatForMe();break;case 'confirm-clear-both':await clearChatForBoth();break;case 'view-profile':if(state.activeChat?.otherUid)openFriendProfile(state.activeChat.otherUid);closeMenu();break;case 'block-active':if(state.activeChat?.otherUid)blockUser(state.activeChat.otherUid);closeMenu();break;
+      case 'send-message':await sendMessage();break;case 'back-to-chats':backToChats();break;case 'scroll-bottom':$('#messagesScroll').scrollTop=$('#messagesScroll').scrollHeight;$('#scrollBottom').hidden=true;break;case 'load-older':await loadOlderMessages();break;case 'retry-chat':if(state.activeChat)await openChat(state.activeChat);break;case 'toggle-emoji':$('#emojiPopover').classList.toggle('hidden');break;case 'reply-message':setReply(id);closeMenu();closeModal();break;case 'edit-message':closeModal();await editMessage(id);break;case 'delete-message':closeMenu();await deleteMessage(id);break;case 'hide-message':closeMenu();closeModal();await hideMessage(id);break;case 'toggle-reaction':await toggleReaction(id,el.dataset.emoji);break;case 'sheet-react':closeModal();await toggleReaction(id,el.dataset.emoji);break;case 'quick-reaction':await toggleReaction(id,'👍');closeMenu();break;case 'message-menu':openModal('message-actions',{messageId:id});break;case 'copy-message':await copyMessage(id);closeMenu();closeModal();break;case 'pin-message':await togglePin(id);closeMenu();closeModal();break;case 'forward-message':state.forwardMessageId=id;openModal('forward');break;case 'forward-to':await forwardMessage(state.forwardMessageId,key,uid);break;case 'clear-reply':clearReply();break;case 'jump-message':{const el2=$(`#msg-${CSS.escape(id)}`);closeModal();if(el2)el2.scrollIntoView({behavior:'smooth',block:'center'});else toast('Load earlier messages to open this result.');break;}
+      case 'my-profile':openMyProfile();break;case 'toggle-nav':break;case 'mobile-tab':state.mobileNavTab=el.dataset.tab;if(el.dataset.tab==='friends')openModal('friends');else if(el.dataset.tab==='chats')backToChats();$$('.mobile-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.mobileNavTab));break;
+    }}
+    document.addEventListener('click',async event=>{const emojiTarget=event.target.closest('#emojiPopover [data-emoji]');if(emojiTarget){event.preventDefault();const t=$('#messageInput');t.value+=emojiTarget.dataset.emoji;resizeComposer();$('#emojiPopover').classList.add('hidden');t.focus();typeIntoChat();return;}const target=event.target.closest('[data-action]');if(!target){if(!event.target.closest('.popup-menu'))closeMenu();return;}if(target.dataset.action==='backdrop-close'&&target!==event.target)return;event.preventDefault();await handleClick(target.dataset.action,target,event);});
+    document.addEventListener('click',event=>{if(event.target.closest('.modal-backdrop')&&event.target.classList.contains('modal-backdrop'))closeModal();});
+    let longPressTimer=null,longPressFired=false;
+    document.addEventListener('touchstart',event=>{const b=event.target.closest('[data-bubble-id]');if(!b)return;longPressFired=false;longPressTimer=setTimeout(()=>{longPressFired=true;if(navigator.vibrate)navigator.vibrate(12);openModal('message-actions',{messageId:b.dataset.bubbleId});},380);},{passive:true});
+    document.addEventListener('touchend',()=>{if(longPressTimer){clearTimeout(longPressTimer);longPressTimer=null;}});
+    document.addEventListener('touchmove',()=>{if(longPressTimer){clearTimeout(longPressTimer);longPressTimer=null;}});
+    document.addEventListener('contextmenu',event=>{const b=event.target.closest('[data-bubble-id]');if(!b)return;event.preventDefault();openModal('message-actions',{messageId:b.dataset.bubbleId});});
+    document.addEventListener('click',event=>{if(longPressFired){longPressFired=false;return;}const b=event.target.closest('[data-bubble-id]');if(!b||event.target.closest('[data-action]'))return;if(window.getSelection&&window.getSelection().toString())return;if(window.innerWidth<=680)openModal('message-actions',{messageId:b.dataset.bubbleId});});
+    $('#messagesScroll').addEventListener('scroll',()=>{const box=$('#messagesScroll');$('#scrollBottom').hidden=box.scrollHeight-box.scrollTop-box.clientHeight<220;});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)markChatRead();});
+
+    // 09.14 · Account bootstrap, static states and visible setup guidance
+    if(!isConfigured){$('#authNote').innerHTML='<b>Firebase is not connected yet.</b> Paste your Firebase Web app config, then serve this file over HTTP/HTTPS. Opening directly from ZArchiver will not run the Firebase modules.';$('#authSubmit').title='Connect Firebase to enable sign-in';}else{$('#authNote').innerHTML='<b>No real email required.</b> Your username is the sign-in name. Firebase Auth uses a synthetic internal identifier; no password or username-to-email mapping is stored in Firestore.';}
+    if(isConfigured&&auth){setPersistence(auth,browserLocalPersistence).catch(console.warn);onAuthStateChanged(auth,user=>{if(user){if(state.pendingProfileData?.uid===user.uid)return;startSession(user);}else{stopSession();showAuth();}});}
+    else{showAuth();}
+    authMode('login');
+  </script>
+</body>
+</html>
