@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="theme-color" content="#f5f7fa">
   <title>Orbit — messages, made simple</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -172,7 +172,33 @@
     .auth-note b{color:var(--text)}
 
     /* 04 · Three-Panel Application Shell */
-    .app-shell{height:100dvh;width:100%;display:grid;grid-template-columns:248px 350px minmax(0,1fr);background:var(--page);overflow:hidden}
+    
+    /* Branded Native Splash Screen (eliminates login & white flash) */
+    .app-splash{
+      position:fixed;inset:0;z-index:9999;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+      background:var(--page);color:var(--ink);
+      transition:opacity .32s cubic-bezier(.22,1,.36,1),visibility .32s ease;
+    }
+    .app-splash.splash-hide{opacity:0;visibility:hidden;pointer-events:none}
+    .splash-logo{
+      width:64px;height:64px;border-radius:20px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:grid;place-items:center;color:#fff;
+      box-shadow:0 16px 38px rgba(var(--accent-rgb),.38);
+      animation:splashPulse 1.6s ease-in-out infinite;
+    }
+    .splash-logo svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .splash-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+    .splash-dots{display:flex;gap:6px;margin-top:2px}
+    .splash-dots i{width:7px;height:7px;border-radius:999px;background:var(--accent);opacity:.3;animation:splashDot 1.1s ease-in-out infinite}
+    .splash-dots i:nth-child(2){animation-delay:.18s}
+    .splash-dots i:nth-child(3){animation-delay:.36s}
+    @keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    @keyframes splashDot{0%,100%{opacity:.28;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+    html,body{height:var(--app-height,100dvh);overflow:hidden}
+    .app-shell{height:var(--app-height,100dvh);width:100%;display:grid;grid-template-columns:248px 350px minmax(0,1fr);background:var(--page);overflow:hidden}
 
     /* Sidebar Rail */
     .sidebar{background:var(--rail);border-right:1px solid var(--border);padding:18px 12px 14px;display:flex;flex-direction:column;min-width:0;z-index:20;transition:transform .26s cubic-bezier(.16,1,.3,1),width .23s}
@@ -577,8 +603,30 @@
   </style>
 </head>
 <body data-theme="light" data-wall="default">
+  <script>
+    (function(){
+      try{
+        var t=localStorage.getItem('orbit_theme');
+        if(t==='dark'||t==='light')document.body.dataset.theme=t;
+        var a=localStorage.getItem('orbit_accent');
+        var map={blue:['#3b82f6','#6366f1','59,130,246'],violet:['#8b5cf6','#d946ef','139,92,246'],teal:['#14b8a6','#0ea5e9','20,184,166'],rose:['#f43f5e','#fb7185','244,63,94'],amber:['#f59e0b','#f97316','245,158,11']};
+        if(a&&map[a]){
+          document.documentElement.style.setProperty('--accent',map[a][0]);
+          document.documentElement.style.setProperty('--accent-2',map[a][1]);
+          document.documentElement.style.setProperty('--accent-rgb',map[a][2]);
+        }
+        var mc=document.querySelector('meta[name="theme-color"]');
+        if(mc)mc.setAttribute('content',t==='dark'?'#0b0f19':'#f5f7fa');
+      }catch(e){}
+    })();
+  </script>
+  <div class="app-splash" id="appSplash" aria-label="Loading Orbit">
+    <div class="splash-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3.8 10.7c-1.2.5-1.2 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.7.1 1 .8 1 .5 0 .8-.2 1.1-.5l2.5-2.4 4.3 3.1c.8.5 1.4.2 1.6-.7L22.8 5c.3-1.1-.4-1.6-1.8-1Z"/><path d="m8.1 13.4 9.8-6.2-7.8 7.4"/></svg></div>
+    <div class="splash-title">Orbit</div>
+    <div class="splash-dots"><i></i><i></i><i></i></div>
+  </div>
   <!-- 07 · Authentication screen -->
-  <section class="auth-screen" id="authScreen">
+  <section class="auth-screen hidden" id="authScreen">
     <div class="auth-brand">
       <div class="brand-row"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3.8 10.7c-1.2.5-1.2 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.7.1 1 .8 1 .5 0 .8-.2 1.1-.5l2.5-2.4 4.3 3.1c.8.5 1.4.2 1.6-.7L22.8 5c.3-1.1-.4-1.6-1.8-1Z"/><path d="m8.1 13.4 9.8-6.2-7.8 7.4"/></svg></span><span>Orbit</span></div>
       <div class="brand-copy"><div class="eyebrow">A calmer way to stay close</div><h1>Good conversations move with you.</h1><p>Private messages, lively rooms, and the people you care about — together in one simple place.</p><div class="brand-features"><span class="feature-pill"><span class="icon" data-icon="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>Private by design</span><span class="feature-pill"><span class="icon" data-icon="zap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-3 9h7L10 22l2-9H5l8-11Z"/></svg></span>Live conversations</span><span class="feature-pill"><span class="icon" data-icon="users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Your people, together</span></div></div>
@@ -633,7 +681,7 @@
         <header class="chat-header"><button class="icon-btn header-back" data-action="back-to-chats" aria-label="Back to chats"><span class="icon" data-icon="arrow-left"></span></button><span class="avatar header-avatar" id="headerAvatar">?</span><div class="header-details"><strong id="headerName">Conversation</strong><span id="headerStatus">Loading…</span></div><div class="header-actions"><button class="icon-btn desktop-only" data-action="search-messages" title="Search messages"><span class="icon" data-icon="search"></span></button><button class="icon-btn optional" data-action="show-members" title="Members"><span class="icon" data-icon="users"></span></button><button class="icon-btn" data-action="chat-menu" title="More"><span class="icon" data-icon="more"></span></button></div></header>
         <div class="messages-scroll" id="messagesScroll"><div class="loading-older" id="olderWrap" hidden><button class="btn secondary small" data-action="load-older">Load earlier messages</button></div><div id="messageList"></div></div>
         <div class="typing-indicator" id="typingIndicator"></div><button class="icon-btn scroll-bottom" id="scrollBottom" data-action="scroll-bottom" title="Scroll to latest" hidden><span class="icon" data-icon="chevron-down"></span></button>
-        <div class="composer-wrap"><div id="replyPreview" class="reply-preview" hidden></div><div class="compose-row"><button class="icon-btn" data-action="toggle-emoji" title="Add emoji"><span class="icon" data-icon="smile"></span></button><div class="compose-box"><textarea id="messageInput" rows="1" maxlength="4000" placeholder="Write a message…"></textarea><div class="compose-tools"><button class="icon-btn sm" data-action="toggle-emoji" title="Emoji"><span class="icon" data-icon="smile"></span></button></div></div><button class="send-btn" data-action="send-message" title="Send"><span class="icon" data-icon="send"></span></button></div><div class="char-counter" id="charCounter">0 / 4000</div></div>
+        <div class="composer-wrap"><div id="replyPreview" class="reply-preview" hidden></div><div class="compose-row"><button class="icon-btn" data-action="toggle-emoji" title="Add emoji"><span class="icon" data-icon="smile"></span></button><div class="compose-box"><textarea id="messageInput" rows="1" maxlength="4000" placeholder="Write a message…"></textarea></div><button class="send-btn" data-action="send-message" title="Send"><span class="icon" data-icon="send"></span></button></div><div class="char-counter" id="charCounter">0 / 4000</div></div>
         <div class="emoji-popover hidden" id="emojiPopover"><button data-emoji="😀">😀</button><button data-emoji="😂">😂</button><button data-emoji="🥰">🥰</button><button data-emoji="👍">👍</button><button data-emoji="❤️">❤️</button><button data-emoji="🎉">🎉</button><button data-emoji="🔥">🔥</button><button data-emoji="🙏">🙏</button><button data-emoji="😊">😊</button><button data-emoji="👀">👀</button><button data-emoji="✨">✨</button><button data-emoji="🤔">🤔</button></div>
       </section>
     </main>
@@ -725,7 +773,8 @@ const firebaseConfig = {
     const makeAuthIdentifier=username=>`${username}@accounts.orbit.invalid`;
     function toast(message,type='success'){const host=$('#toastHost');const el=document.createElement('div');el.className=`toast ${type==='error'?'error':''}`;el.innerHTML=`<span class="icon" data-icon="${type==='error'?'info':'checkCircle'}"></span><span>${esc(message)}</span>`;paintIcons(el);host.append(el);setTimeout(()=>el.remove(),3600);}
     function setAuthMessage(message,type='error'){const box=$('#authMessage');box.innerHTML=message?`<div class="${type==='success'?'form-success':'form-error'}">${esc(message)}</div>`:'';}
-    function showAuth(){ $('#authScreen').classList.remove('hidden');$('#appShell').classList.add('hidden'); }
+    let splashDone=false;function hideSplash(){if(splashDone)return;splashDone=true;const sp=$('#appSplash');if(sp){sp.classList.add('splash-hide');setTimeout(()=>sp.remove(),380);}}
+    function showAuth(){ $('#authScreen').classList.remove('hidden');$('#appShell').classList.add('hidden');hideSplash(); }
     function showApp(){ $('#authScreen').classList.add('hidden');$('#appShell').classList.remove('hidden'); }
     function authMode(mode){state.authMode=mode;$('#fullNameField').hidden=mode!=='signup';$('#confirmPasswordField').hidden=mode!=='signup';$('#passwordMeter').hidden=mode!=='signup';$('#authHeading').textContent=mode==='signup'?'Create your account':'Welcome back';$('#authSubtitle').textContent=mode==='signup'?'Choose a username and password to join Orbit.':'Sign in with your username to continue your conversations.';$('#authSubmit').innerHTML=`<span>${mode==='signup'?'Create account':'Sign in'}</span><span class="icon" data-icon="${mode==='signup'?'arrow-right':'arrow-right'}"></span>`;$$('.auth-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));setAuthMessage('');paintIcons($('#authSubmit'));}
     function friendlyAuthError(err){const code=err?.code||'';if(code.includes('email-already-in-use'))return 'That username is already taken.';if(code.includes('invalid-credential')||code.includes('wrong-password')||code.includes('user-not-found'))return 'Username or password is incorrect.';if(code.includes('weak-password'))return 'Choose a stronger password (at least 8 characters).';if(code.includes('network-request-failed'))return 'Network error. Check your connection and try again.';if(code.includes('too-many-requests'))return 'Too many attempts. Wait a little and try again.';if(code.includes('operation-not-allowed'))return 'Enable Email/Password under Firebase Authentication → Sign-in method.';return err?.message?.includes('USERNAME_TAKEN')?'That username is already taken.':(err?.message||'Something went wrong. Please try again.');}
@@ -743,8 +792,8 @@ const firebaseConfig = {
     function clearFns(list){list.splice(0).forEach(fn=>{try{fn();}catch{}});}
     function stopChatWatchers(){if(randomHeartbeat){clearInterval(randomHeartbeat);randomHeartbeat=null;}if(activeMessageUnsub){activeMessageUnsub();activeMessageUnsub=null;}if(activeMetaUnsub){activeMetaUnsub();activeMetaUnsub=null;}if(activeTypingUnsub){activeTypingUnsub();activeTypingUnsub=null;}if(activeHiddenUnsub){activeHiddenUnsub();activeHiddenUnsub=null;}if(activePinsUnsub){activePinsUnsub();activePinsUnsub=null;}if(state.typingTimeout)clearTimeout(state.typingTimeout);if(state.typingWriteTimeout)clearTimeout(state.typingWriteTimeout);state.typingTimeout=null;state.typingWriteTimeout=null;}
     function stopSession(){state.sessionEpoch++;stopChatWatchers();if(randomHeartbeat){clearInterval(randomHeartbeat);randomHeartbeat=null;}if(state.generalPresenceUnsub){try{state.generalPresenceUnsub();}catch{}state.generalPresenceUnsub=null;}clearFns(state.unsubs);state.privateRoomUnsubs.forEach(fn=>{try{fn();}catch{}});state.privateRoomUnsubs.clear();state.privateRoomCache={};state.presenceUnsubs.forEach(fn=>{try{fn();}catch{}});state.presenceUnsubs.clear();if(state.presenceCleanup){try{state.presenceCleanup();}catch{}state.presenceCleanup=null;}state.user=null;state.profile=null;state.activeChat=null;state.messages.clear();state.chats=[];state.conversations=[];state.friends=[];state.friendships=[];state.incoming=[];state.outgoing=[];state.blockedIds=new Set();state.roomLinks=[];state.chatSettings={};state.roomReads={};state.randomRoom=null;state.randomMembership=null;state.presence={};state.notifications=[];state.notifInitialized=false;state.knownNotificationIds.clear();state.profileCache.clear();state.modal=null;$('#modalHost').innerHTML='';document.body.classList.remove('chat-open');}
-    async function startSession(user){if(!db||!user||authProvisioning)return;if(startingUid===user.uid&&state.user?.uid===user.uid)return;startingUid=user.uid;stopSession();state.user=user;const epoch=state.sessionEpoch;showApp();$('#chatList').innerHTML='<div class="chat-list-empty">Loading conversations…</div>';try{const snap=await getDoc(doc(db,'users',user.uid));if(!snap.exists()){if(state.pendingProfileData?.uid===user.uid)return;toast('Your profile is missing. Check Firestore rules or recreate the account.','error');return;}state.profile=snap.data();state.profileCache.set(user.uid,state.profile);setupUserListeners(epoch);renderProfileBits();loadPresence();}
-      catch(err){console.error(err);toast('Could not load your profile. Check Firebase configuration and Firestore rules.','error');}finally{startingUid=null;}}
+    async function startSession(user){if(!db||!user||authProvisioning)return;if(startingUid===user.uid&&state.user?.uid===user.uid)return;startingUid=user.uid;stopSession();state.user=user;const epoch=state.sessionEpoch;const splashFallback=setTimeout(()=>{showApp();hideSplash();},1600);try{const [snap,prefSnap]=await Promise.all([getDoc(doc(db,'users',user.uid)),getDoc(doc(db,'users',user.uid,'settings','preferences')).catch(()=>null)]);if(prefSnap&&prefSnap.exists()){state.prefs={...defaultPrefs,...prefSnap.data(),privacy:{...defaultPrefs.privacy,...(prefSnap.data().privacy||{})},notifications:{...defaultPrefs.notifications,...(prefSnap.data().notifications||{})}};applyPrefs();}if(!snap.exists()){clearTimeout(splashFallback);showApp();hideSplash();if(state.pendingProfileData?.uid===user.uid)return;toast('Your profile is missing. Check Firestore rules or recreate the account.','error');return;}state.profile=snap.data();state.profileCache.set(user.uid,state.profile);setupUserListeners(epoch);renderProfileBits();buildChatList();loadPresence();showApp();clearTimeout(splashFallback);requestAnimationFrame(()=>hideSplash());}
+      catch(err){clearTimeout(splashFallback);showApp();hideSplash();console.error(err);toast('Could not load your profile. Check Firebase configuration and Firestore rules.','error');}finally{startingUid=null;}}
     function setupUserListeners(epoch){const uid=state.user.uid;
       addUnsub(onSnapshot(doc(db,'users',uid),snap=>{if(epoch!==state.sessionEpoch||!snap.exists())return;state.profile=snap.data();state.profileCache.set(uid,state.profile);renderProfileBits();buildChatList();},err=>handleListenError(err)));
       addUnsub(onSnapshot(doc(db,'users',uid,'settings','preferences'),snap=>{if(epoch!==state.sessionEpoch)return;state.prefs=snap.exists()?mergePrefs(snap.data()):structuredClone(defaultPrefs);applyPrefs();if(state.presenceCleanup)updatePresenceVisibility();if(state.modal?.type==='settings')renderSettingsContent();},err=>handleListenError(err)));
@@ -764,7 +813,7 @@ const firebaseConfig = {
     function handleListenError(err){console.error('Firebase listener:',err);if(err?.code==='permission-denied')toast('A Firestore permission was denied. Review the supplied security rules.','error');else if(err?.code==='unavailable')setConnection(false);}
     function setConnection(online){$('#connectionText').textContent=online?'Connected':'Reconnecting…';$('#connectionDot').classList.toggle('offline',!online);}
     function renderProfileBits(){if(!state.profile)return;$('#sidebarName').textContent=state.profile.fullName||'Your profile';$('#sidebarUsername').textContent='@'+(state.profile.username||'username');$('#sidebarAvatar').textContent=initials(state.profile.fullName);$('#sidebarAvatar').style.background=colorFor(state.user.uid);}
-    function applyPrefs(){const p=state.prefs||defaultPrefs;document.body.dataset.theme=p.theme==='dark'?'dark':'light';document.body.dataset.wall=p.wallpaper||'default';const pair=accentMap[p.accent]||accentMap.blue;const hex=pair[0],hex2=pair[1];document.documentElement.style.setProperty('--accent',hex);document.documentElement.style.setProperty('--accent-2',hex2);const rgb=hex.match(/[\da-f]{2}/gi).map(x=>parseInt(x,16)).join(',');document.documentElement.style.setProperty('--accent-rgb',rgb);document.documentElement.style.setProperty('--accent-strong',hex);}
+    function applyPrefs(){const p=state.prefs||defaultPrefs;document.body.dataset.theme=p.theme==='dark'?'dark':'light';document.body.dataset.wall=p.wallpaper||'default';const pair=accentMap[p.accent]||accentMap.blue;const hex=pair[0],hex2=pair[1];document.documentElement.style.setProperty('--accent',hex);document.documentElement.style.setProperty('--accent-2',hex2);try{localStorage.setItem('orbit_theme',document.body.dataset.theme);localStorage.setItem('orbit_accent',p.accent||'blue');const mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute('content',document.body.dataset.theme==='dark'?'#0b0f19':'#f5f7fa');}catch{}const rgb=hex.match(/[\da-f]{2}/gi).map(x=>parseInt(x,16)).join(',');document.documentElement.style.setProperty('--accent-rgb',rgb);document.documentElement.style.setProperty('--accent-strong',hex);}
 
     // 09.4 · Presence: one RTDB connection record per browser session (safe multi-session presence)
     function loadPresence(){if(!rtdb||!state.user)return;const uid=state.user.uid;const connectionKey=rPush(rRef(rtdb,`presence/${uid}/connections`)).key;const generalKey=rPush(rRef(rtdb,`roomPresence/general/${uid}`)).key;state.connectionKey=connectionKey;state.roomPresenceKey=generalKey;const conn=rRef(rtdb,`presence/${uid}/connections/${connectionKey}`),last=rRef(rtdb,`presence/${uid}/lastSeen`),visibility=rRef(rtdb,`presence/${uid}/visibility`),general=rRef(rtdb,`roomPresence/general/${uid}/${generalKey}`);const connected=rRef(rtdb,'.info/connected');let stopped=false;const off=onValue(connected,async snap=>{if(!snap.val()){setConnection(false);return;}if(stopped||!state.user)return;try{await onDisconnect(conn).remove();await onDisconnect(last).set(rServerTimestamp());await onDisconnect(general).remove();await rSet(visibility,state.prefs?.privacy?.onlineVisibility||'everyone');await rSet(conn,{connectedAt:rServerTimestamp()});await rSet(general,true);setConnection(true);}catch(err){console.warn('Presence setup:',err);setConnection(false);}});state.generalPresenceUnsub=onValue(rRef(rtdb,'roomPresence/general'),snap=>{let count=0;const rooms=snap.val()||{};for(const sessions of Object.values(rooms))count+=Object.keys(sessions||{}).length?1:0;state.generalOnlineCount=count;renderActiveHeader();},()=>{});state.presenceCleanup=()=>{stopped=true;off();rRemove(conn).catch(()=>{});rRemove(general).catch(()=>{});};}
@@ -812,7 +861,7 @@ const firebaseConfig = {
       const hiddenQuery=query(collection(db,'users',state.user.uid,'hiddenMessages'),where('conversationKey','==',chat.key),limit(300));activeHiddenUnsub=onSnapshot(hiddenQuery,snap=>{state.hiddenMessageIds=new Set(snap.docs.map(d=>d.data().messageId));renderMessages();},()=>{});
       activePinsUnsub=onSnapshot(chatPinCollection(chat),snap=>{state.pins=new Set(snap.docs.map(d=>d.id));renderMessages();},()=>{});
       if(chat.kind==='general')subscribeGeneralTyping();else subscribeFirestoreTyping(chat);
-      $('#messageInput').focus({preventScroll:true});setTimeout(()=>$('#messagesScroll').scrollTop=$('#messagesScroll').scrollHeight,120);
+      if(window.innerWidth>768&&!('ontouchstart' in window)){$('#messageInput').focus({preventScroll:true});}else if(document.activeElement&&document.activeElement.blur){document.activeElement.blur();}setTimeout(()=>$('#messagesScroll').scrollTop=$('#messagesScroll').scrollHeight,120);
     }
     function nearBottom(){const box=$('#messagesScroll');return box.scrollHeight-box.scrollTop-box.clientHeight<170;}
     function renderMessages(opts={}){const container=$('#messageList');if(!container||!state.activeChat)return;const previousBottom=nearBottom();const c=state.activeChat;const clearCut=Math.max(tsMillis(state.chatSettings[c.key]?.clearedAt),c.kind==='dm'?tsMillis(c.clearedForAllAt):0);const msgs=[...state.messages.values()].filter(m=>{if(state.hiddenMessageIds.has(m.id)||state.blockedIds.has(m.senderId))return false;const mt=tsMillis(m.createdAt);if(clearCut>0&&mt>0&&mt<=clearCut)return false;return true;}).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));$('#olderWrap').hidden=!state.olderCursor||state.latestDocs.length<50;let html='',lastDate='',unreadAdded=false;let prevSender='';const readAt=c.kind==='dm'?c.readAt?.[state.user.uid]:state.roomReads[c.key]?.readAt;for(const m of msgs){const d=toDate(m.createdAt);const dateKey=d?d.toDateString():'pending';if(dateKey!==lastDate){html+=`<div class="message-day"><span>${d?fmtDate(d):'Today'}</span></div>`;lastDate=dateKey;prevSender='';}if(!unreadAdded&&m.senderId!==state.user.uid&&tsMillis(m.createdAt)>tsMillis(readAt)){html+='<div class="unread-divider"><span>Unread messages</span></div>';unreadAdded=true;}const own=m.senderId===state.user.uid;const profile=state.profileCache.get(m.senderId)||{};if(!own&&m.senderId&&!state.profileCache.has(m.senderId))fetchProfile(m.senderId);const name=own?'You':profile.fullName||profile.username||m.senderName||m.senderUsername||'Orbit user';const senderHandle=profile.username||m.senderUsername||'';const grouped=prevSender===m.senderId;prevSender=m.senderId;const reactionSummary=Object.entries(m.reactions||{}).reduce((acc,[uid,emoji])=>{if(emoji){acc[emoji]=(acc[emoji]||0)+1;if(uid===state.user.uid)acc.mine=emoji;}return acc;},{});const reactionHtml=Object.entries(reactionSummary).filter(([k])=>k!=='mine').map(([emoji,count])=>`<button class="reaction-chip ${reactionSummary.mine===emoji?'mine':''}" data-action="toggle-reaction" data-message-id="${esc(m.id)}" data-emoji="${esc(emoji)}">${esc(emoji)} ${count}</button>`).join('');const seen=own&&c.kind==='dm'&&!!m.createdAt&&tsMillis(c.readAt?.[c.otherUid])>=tsMillis(m.createdAt);const receipt=own?(m.pending?'<span title="Sending">◷</span>':seen?'<span class="receipt" title="Seen">✓✓</span>':'<span title="Sent">✓</span>'):'';const pinned=state.pins.has(m.id);const reply=m.replyTo?`<div class="reply-quote"><strong>${esc(m.replyTo.senderName||'Reply')}</strong>${esc((m.replyTo.text||'').slice(0,140))}</div>`:'';const forward=m.forwardedFrom?`<div class="forwarded-label">↪ Forwarded from ${esc(m.forwardedFrom.name||'Orbit user')}</div>`:'';html+=`<div class="message-row ${own?'own':''} ${!grouped?'group-start':''} ${state.openMessageMenu===m.id?'menu-open':''}" data-message-row="${esc(m.id)}">${!own?`<div class="message-avatar-slot">${!grouped?avatarHTML(name,m.senderId,'tiny'):''}</div>`:''}<div class="message-stack">${!own&&!grouped&&(c.kind==='general'||c.kind==='random'||c.kind==='private')?`<div class="sender-name">${esc(name)}${senderHandle?` <span style="font-weight:400;color:var(--muted)">@${esc(senderHandle)}</span>`:""}</div>`:''}${pinned?'<div class="pinned-label">● Pinned message</div>':''}<div class="message-bubble-wrap"><div class="message-bubble" id="msg-${esc(m.id)}" data-bubble-id="${esc(m.id)}">${forward}${reply}<span>${esc(m.text||'')}</span><div class="message-meta">${m.editedAt?'<span class="message-edited">edited</span>':''}<span>${esc(timeLabel(m.createdAt)||'Sending…')}</span>${receipt}</div></div><div class="msg-hover-actions"><button class="icon-btn" data-action="reply-message" data-message-id="${esc(m.id)}" title="Reply"><span class="icon" data-icon="reply"></span></button><button class="icon-btn" data-action="quick-reaction" data-message-id="${esc(m.id)}" title="React"><span style="font-size:13px">👍</span></button><button class="icon-btn" data-action="message-menu" data-message-id="${esc(m.id)}" title="Options"><span class="icon" data-icon="more"></span></button></div></div>${reactionHtml?`<div class="reaction-list">${reactionHtml}</div>`:''}</div>${own?'':''}</div>`;}
@@ -990,7 +1039,32 @@ const firebaseConfig = {
     if(!isConfigured){$('#authNote').innerHTML='<b>Firebase is not connected yet.</b> Paste your Firebase Web app config, then serve this file over HTTP/HTTPS. Opening directly from ZArchiver will not run the Firebase modules.';$('#authSubmit').title='Connect Firebase to enable sign-in';}else{$('#authNote').innerHTML='<b>No real email required.</b> Your username is the sign-in name. Firebase Auth uses a synthetic internal identifier; no password or username-to-email mapping is stored in Firestore.';}
     if(isConfigured&&auth){setPersistence(auth,browserLocalPersistence).catch(console.warn);onAuthStateChanged(auth,user=>{if(user){if(state.pendingProfileData?.uid===user.uid)return;startSession(user);}else{stopSession();showAuth();}});}
     else{showAuth();}
+    
+    // Keep mobile composer cleanly above the on-screen keyboard
+    function syncViewportHeight(){
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', h + 'px');
+      if (window.visualViewport && window.visualViewport.offsetTop > 0) window.scrollTo(0, 0);
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        syncViewportHeight();
+        const ms = $('#messagesScroll');
+        if (ms && state.activeChat) requestAnimationFrame(() => { ms.scrollTop = ms.scrollHeight; });
+      });
+      window.visualViewport.addEventListener('scroll', syncViewportHeight);
+    }
+    window.addEventListener('resize', syncViewportHeight);
+    syncViewportHeight();
+    $('#messageInput')?.addEventListener('focus', () => {
+      setTimeout(() => {
+        syncViewportHeight();
+        const ms = $('#messagesScroll');
+        if (ms) ms.scrollTop = ms.scrollHeight;
+      }, 140);
+    });
+    setTimeout(hideSplash, 4500);
     authMode('login');
   </script>
 </body>
-</html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                </html>
