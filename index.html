@@ -415,11 +415,13 @@
       display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
     }
     .call-overlay.minimized.mode-video{
-      inset:auto;bottom:calc(88px + env(safe-area-inset-bottom));right:14px;
-      width:130px;height:186px;padding:0;border-radius:18px;overflow:hidden;
-      background:#050811;border:2px solid rgba(255,255,255,.3);
-      box-shadow:0 16px 40px rgba(0,0,0,.6);cursor:pointer;
+      inset:auto;top:calc(72px + env(safe-area-inset-top));right:12px;
+      width:128px;height:182px;padding:0;border-radius:18px;overflow:hidden;
+      background:#050811;border:2px solid rgba(255,255,255,.32);
+      box-shadow:0 16px 40px rgba(0,0,0,.6);cursor:grab;
+      touch-action:none;user-select:none;-webkit-user-select:none;
     }
+    .call-overlay.minimized.mode-video.dragging{cursor:grabbing;transition:none}
     .call-overlay.minimized.mode-video .call-video-stage{display:block!important}
     .call-overlay.minimized.mode-video #localVideo{display:none!important}
     .call-overlay.minimized.mode-video.self-only #localVideo{display:block!important;inset:0;top:0;right:0;width:100%;height:100%;border:0;border-radius:0}
@@ -1671,7 +1673,7 @@ const firebaseConfig = {
       if (!ov) return;
       if (callState.status === 'idle') {
         ov.classList.add('hidden');
-        ov.classList.remove('minimized', 'mode-voice', 'mode-video', 'self-only');
+        ov.classList.remove('minimized', 'mode-voice', 'mode-video', 'self-only', 'dragging'); resetMiniPipPos();
         return;
       }
       ov.classList.remove('hidden');
@@ -1739,14 +1741,22 @@ const firebaseConfig = {
       paintIcons($('#callHeaderBar'));
     }
 
+    function resetMiniPipPos() {
+      const ov = $('#callOverlay');
+      if (!ov) return;
+      ov.style.left = ''; ov.style.top = ''; ov.style.right = ''; ov.style.bottom = '';
+    }
+
     function minimizeCall() {
       if (callState.status === 'idle' || callState.status === 'ringing-in') return;
+      resetMiniPipPos();
       callState.minimized = true;
       renderCallOverlay();
     }
 
     function maximizeCall() {
       if (callState.status === 'idle') return;
+      resetMiniPipPos();
       callState.minimized = false;
       renderCallOverlay();
     }
@@ -1763,8 +1773,59 @@ const firebaseConfig = {
       renderCallOverlay();
     }
 
+    let pipDrag = null, pipDraggedRecently = false;
+    $('#callOverlay')?.addEventListener('pointerdown', e => {
+      if (!callState.minimized || callState.mode !== 'video') return;
+      if (e.target.closest('button')) return;
+      const ov = $('#callOverlay');
+      const rect = ov.getBoundingClientRect();
+      pipDrag = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        origLeft: rect.left,
+        origTop: rect.top,
+        moved: false
+      };
+      try { ov.setPointerCapture(e.pointerId); } catch {}
+    });
+    $('#callOverlay')?.addEventListener('pointermove', e => {
+      if (!pipDrag || e.pointerId !== pipDrag.id) return;
+      const dx = e.clientX - pipDrag.startX;
+      const dy = e.clientY - pipDrag.startY;
+      if (!pipDrag.moved && Math.hypot(dx, dy) > 8) {
+        pipDrag.moved = true;
+        $('#callOverlay')?.classList.add('dragging');
+      }
+      if (!pipDrag.moved) return;
+      const ov = $('#callOverlay');
+      const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const maxX = Math.max(8, vw - ov.offsetWidth - 8);
+      const maxY = Math.max(8, vh - ov.offsetHeight - 8);
+      const nx = Math.min(maxX, Math.max(8, pipDrag.origLeft + dx));
+      const ny = Math.min(maxY, Math.max(8, pipDrag.origTop + dy));
+      ov.style.left = nx + 'px';
+      ov.style.top = ny + 'px';
+      ov.style.right = 'auto';
+      ov.style.bottom = 'auto';
+    });
+    const endPipDrag = e => {
+      if (!pipDrag || e.pointerId !== pipDrag.id) return;
+      const ov = $('#callOverlay');
+      ov?.classList.remove('dragging');
+      try { ov?.releasePointerCapture(e.pointerId); } catch {}
+      if (pipDrag.moved) {
+        pipDraggedRecently = true;
+        setTimeout(() => { pipDraggedRecently = false; }, 180);
+      }
+      pipDrag = null;
+    };
+    $('#callOverlay')?.addEventListener('pointerup', endPipDrag);
+    $('#callOverlay')?.addEventListener('pointercancel', endPipDrag);
     $('#callOverlay')?.addEventListener('click', e => {
       if (!callState.minimized) return;
+      if (pipDraggedRecently) return;
       if (e.target.closest('button')) return;
       maximizeCall();
     });
